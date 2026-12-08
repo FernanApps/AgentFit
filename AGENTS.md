@@ -1,4 +1,4 @@
-# AGENTS.md — [NOMBRE DEL PROYECTO]
+# AGENTS.md — AgentFit
 
 > Archivo canónico de reglas para agentes de código (Claude Code, Codex, OpenCode,
 > Antigravity u otros) y para personas.
@@ -8,9 +8,9 @@
 >
 > Idioma:
 > - **Código, identificadores y comentarios:** inglés.
-> - **Textos visibles al usuario:** [español], siempre desde los archivos de textos (A3).
-> - **Documentación (.md):** [español].
-> - **Commits:** [español].
+> - **Textos visibles al usuario:** español, siempre desde los archivos de textos (A3).
+> - **Documentación (.md):** español.
+> - **Commits:** español.
 >
 > Si una herramienta exige otro nombre de archivo (CLAUDE.md u otro), ese archivo solo
 > remite aquí. Las reglas viven en este archivo.
@@ -276,93 +276,113 @@ Los requisitos adicionales del proyecto están en B9.
 
 ## B1. Qué es
 
-[1 a 3 frases: qué hace y para quién.]
+AgentFit es una herramienta CLI open source en Python que evalúa agentes de código sobre
+tareas minadas del historial real de git de tu repositorio. Mide confiabilidad (`pass^k`),
+costo por tarea resuelta, trampas (reward hacking), seguridad y optimización automática de
+configuración (harness), pensada para desarrolladores, equipos e investigadores.
 
 Documentos de referencia:
 
-- [Documento de requerimientos o diseño]
+- [PLAN.md](PLAN.md) — visión, arquitectura, módulos y roadmap de 12 semanas
+- [docs/decisions/](docs/decisions/) — registro de decisiones de arquitectura
 
 ## B2. Tipo de proyecto y stack
 
-- **Tipo:** [app móvil | web | backend/API | CLI | plugin | librería]
-- **Capa de entrada:** [presentation | api | cli | modules]
-- **Organización:** [capas en la raíz | por features]
+- **Tipo:** CLI
+- **Capa de entrada:** `cli`
+- **Organización:** por features (progresiva: `core/` + `app/` y `features/<feature>/{domain,data,cli}` conforme se implementen)
 
 | Capa | Elección |
 |---|---|
-| Lenguaje | |
-| Framework / runtime | |
-| Persistencia | |
-| Build | |
-| Tests | |
-| Lint / formato | |
+| Lenguaje | Python 3.11.9 (`.python-version`; `requires-python = ">=3.11"`) |
+| Framework / runtime | CPython + `uv` 0.12.5 (`argparse` de la librería estándar) |
+| Persistencia | Archivos JSON / JSONL (YAML pendiente de aprobación de `PyYAML`) |
+| Build | `uv` + `uv_build==0.12.5` |
+| Tests | `unittest` de la librería estándar (`pytest` pendiente de aprobación) |
+| Lint / formato | Pendiente de aprobación (`ruff` y `mypy`) |
 
 ## B3. Estructura
 
-    [árbol de carpetas principal, una línea de descripción por carpeta]
+    src/agentfit/
+      core/                 logging centralizado, configuración fail-closed, salida CLI, textos comunes
+      app/                  punto de arranque, wiring de configuración/logging y CLI
+      features/             módulos del dominio organizados por feature (creados al implementarse)
+    tests/                  tests unitarios e integración con agente falso
+    docs/                   decisiones arquitectónicas, guías y plantillas
+    scripts/                hooks y checks verificables (A9)
+    .githooks/              hooks de commit-msg y pre-commit
 
 ## B4. Fuentes únicas concretas
 
 | Tipo | Archivo o carpeta |
 |---|---|
-| Wrapper de logging | [ej. src/core/logging/] |
-| Textos y códigos de log | [ej. src/<módulo>/strings] |
-| Textos de interfaz | |
-| Configuración | |
-| Tokens / tema | |
-| Rutas / endpoints | |
-| Datos críticos | |
-| Punto de arranque | [ej. src/app/] |
+| Wrapper de logging | `src/agentfit/core/logging/` |
+| Textos y códigos de log | `strings.py` de cada módulo (`src/agentfit/app/strings.py`, etc.) |
+| Textos de interfaz | `strings.py` de cada módulo + `src/agentfit/core/strings.py` (comunes) |
+| Salida al usuario | `src/agentfit/core/output/` |
+| Configuración | `src/agentfit/core/config.py` + `.env.example` |
+| Tokens / tema | No aplica (herramienta CLI) |
+| Rutas / endpoints | No aplica aún |
+| Datos críticos | `src/agentfit/core/logging/redaction.py` (claves sensibles) |
+| Punto de arranque | `src/agentfit/app/main.py` |
 
 ## B5. Comandos
 
 | Acción | Comando |
 |---|---|
-| Instalar | |
-| Ejecutar | |
-| Build | |
-| Tests | |
-| Lint | |
-| Checks (stage) | `sh scripts/checks/run-all.sh` |
-| Checks (todo el repo) | `CHECK_MODE=all sh scripts/checks/run-all.sh` |
+| Instalar | `uv sync` |
+| Ejecutar | `uv run agentfit --help` |
+| Build | `uv build` |
+| Tests | `uv run python -m unittest discover -s tests -t .` |
+| Lint | Pendiente de aprobación (`ruff` y `mypy`) |
+| Checks (stage) | `sh scripts/checks/run-all.sh` (en Git Bash en Windows) |
+| Checks (todo el repo) | `CHECK_MODE=all sh scripts/checks/run-all.sh` (en Git Bash en Windows) |
 
 ## B6. Reglas propias del proyecto
 
-[Reglas que solo aplican aquí: theming, límites de líneas distintos, restricciones de
-plataforma, hitos que habilitan funcionalidades, etc.]
+- **Canarios en lugar de secretos reales:** toda prueba de seguridad usa valores falsos únicos (canarios), nunca credenciales reales.
+- **Topes de gasto obligatorios:** toda ejecución de agentes exige límites explícitos de tiempo, pasos y costo.
+- **Red restringida por defecto:** en sandbox solo se permite salida hacia la API del modelo; cualquier otro intento se bloquea y se registra.
+- **Nada se fusiona solo:** el modo fábrica abre Pull Requests y nunca hace merge automático sin permiso explícito.
+- **Coordinación determinista:** el orden de ejecución, los reintentos y los límites los decide el código, nunca un modelo.
+- **Agnóstico al stack:** ningún módulo del núcleo conoce el lenguaje del repositorio evaluado; todo lo específico vive en adaptadores.
 
 ### Destinos de log por entorno
 
 | Entorno | Nivel mínimo | Destinos |
 |---|---|---|
-| Desarrollo | debug | [consola] |
-| Release | [warn] | [consola / archivo / servicio remoto] |
+| Desarrollo | `debug` | `stderr` (`StderrSink`) |
+| Release | `warn` | `stderr` (`StderrSink`) |
 
 ## B7. Excepciones a la Parte A
 
 | Regla | Excepción | Motivo |
 |---|---|---|
-| | | |
+| A13.6 | No aplica validación de UI gráfica ni accesibilidad visual | AgentFit es una CLI; los estados de error y vacío se resuelven con mensajes claros vía `src/agentfit/core/output/` |
 
 ## B8. Scopes de commit válidos
 
-`[core]`, `[domain]`, `[data]`, `[ui]`, `[docs]`, `[deps]`, `[ci]` …
+`core`, `app`, `cli`, `mining`, `execution`, `recorder`, `grading`, `stats`, `detectors`,
+`harness`, `security`, `router`, `factory`, `report`, `adapters`, `suites`, `docs`,
+`plan`, `license`, `deps`, `ci`, `checks`, `repo`, `test`.
 
 ## B9. Definición de hecho adicional
 
-[Requisitos propios: revisión visual en Android, build en varias configuraciones,
-checks sobre el binario, etc.]
+- `uv build` genera sdist y wheel sin errores, incluyendo `LICENSE` y `NOTICE`.
+- `uv run python -m unittest discover -s tests -t .` pasa completo.
+- `CHECK_MODE=all sh scripts/checks/run-all.sh` pasa sin errores.
+- `uv run agentfit --version` imprime la versión declarada en `pyproject.toml`.
 
 ## B10. Configuración de checks
 
 | Ajuste | Archivo | Valor en este proyecto |
 |---|---|---|
-| `SOURCE_DIR` | `scripts/checks/no-direct-logging.sh` | [src] |
-| `ALLOWED` | `scripts/checks/no-direct-logging.sh` | [:(exclude)src/core/logging] |
-| `FORBIDDEN` | `scripts/checks/no-direct-logging.sh` | [patrones del stack, ver docs/logging.md] |
-| Patrones de secretos extra | `scripts/checks/no-secrets.sh` | [claves propias del proveedor] |
+| `SOURCE_DIR` | `scripts/checks/no-direct-logging.sh` | `src` |
+| `ALLOWED` | `scripts/checks/no-direct-logging.sh` | `:(exclude)src/agentfit/core/logging :(exclude)src/agentfit/core/output` |
+| `FORBIDDEN` | `scripts/checks/no-direct-logging.sh` | `(^\|[^A-Za-z0-9_.])print\(\|(^\|[^A-Za-z0-9_.])logging\.(debug\|info\|warning\|error\|critical\|getLogger\|basicConfig)\(\|sys\.(stdout\|stderr)\.write` |
+| Patrones de secretos extra | `scripts/checks/no-secrets.sh` | Base del skeleton (se ampliará al integrar proveedores) |
 
 Checks propios agregados:
 
-- [nombre-del-check.sh — qué regla verifica]
+- Ninguno todavía.
 
