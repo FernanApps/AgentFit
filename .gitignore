@@ -1,0 +1,27 @@
+# Secretos (regla A2)
+.env
+.env.*
+!.env.example
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencias y builds (ajustar al stack)
+node_modules/
+build/
+dist/
+out/
+.gradle/
+bin/
+obj/
+__pycache__/
+.venv/
+*.pyc
+
+# Logs locales
+*.log
+

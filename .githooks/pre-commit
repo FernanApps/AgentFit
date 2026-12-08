@@ -1,0 +1,5 @@
+#!/bin/sh
+# Corre los checks sobre los cambios en stage (regla A9 de AGENTS.md).
+# Prohibido saltarlo con --no-verify (regla A10).
+CHECK_MODE=staged sh scripts/checks/run-all.sh
+

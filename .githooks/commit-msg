@@ -1,0 +1,40 @@
+#!/bin/sh
+# Valida el mensaje de commit (regla A12 de AGENTS.md)
+
+msg_file="$1"
+
+# Primera línea real (sin comentarios ni líneas vacías)
+subject=$(grep -v '^#' "$msg_file" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+# Merges y reverts generados por git se aceptan
+case "$subject" in
+  Merge*|Revert*) exit 0 ;;
+esac
+
+types='feat|fix|refactor|style|chore|docs|test|perf|build|ci'
+pattern="^($types)(\([a-z0-9._-]+\))?!?: .+"
+
+if ! printf '%s' "$subject" | grep -Eq "$pattern"; then
+  echo "Commit rechazado: formato invalido." >&2
+  echo "  Usa: tipo(scope): resumen" >&2
+  echo "  Tipos: feat fix refactor style chore docs test perf build ci" >&2
+  echo "  Recibido: $subject" >&2
+  exit 1
+fi
+
+length=$(printf '%s' "$subject" | wc -m | tr -d ' ')
+if [ "$length" -gt 120 ]; then
+  echo "Commit rechazado: el asunto tiene $length caracteres (maximo 120)." >&2
+  exit 1
+fi
+
+# Sin coautoria ni firmas de herramientas (coautores humanos si se permiten)
+tools='claude|anthropic|openai|codex|copilot|gemini|opencode|antigravity|cursor|chatgpt|noreply@.*bot'
+if grep -Eiq "^co-authored-by:.*($tools)" "$msg_file" \
+   || grep -Eiq '^generated (with|by)' "$msg_file"; then
+  echo "Commit rechazado: no se menciona coautoria de herramientas ni asistentes." >&2
+  exit 1
+fi
+
+exit 0
+

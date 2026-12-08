@@ -1,0 +1,14 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      # Regla A8: fijar la version (o el SHA) vigente de la accion
+      - uses: actions/checkout@v4
+      - name: Checks del repositorio
+        run: CHECK_MODE=all sh scripts/checks/run-all.sh
