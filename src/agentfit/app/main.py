@@ -1,0 +1,71 @@
+"""Application entry point: wires configuration, logging, and CLI commands."""
+
+import argparse
+from collections.abc import Sequence
+from importlib.metadata import version
+
+from agentfit.app.strings import (
+    APP_STARTED,
+    CLI_DESCRIPTION,
+    CONFIG_LOADED,
+    INVALID_CONFIG_VALUE,
+    PROG_NAME,
+    VERSION_HELP,
+    VERSION_TEMPLATE,
+)
+from agentfit.core.config import load_config
+from agentfit.core.logging import configure_logging, get_logger
+from agentfit.core.output import Console
+
+PACKAGE_NAME = "agentfit"
+LOGGER_SCOPE = "app"
+EXIT_OK = 0
+
+
+def _resolve_version() -> str:
+    return version(PACKAGE_NAME)
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog=PROG_NAME, description=CLI_DESCRIPTION)
+    parser.add_argument(
+        "--version",
+        action="store_true",
+        help=VERSION_HELP,
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None, console: Console | None = None) -> int:
+    """Run the AgentFit CLI and return a process exit code."""
+    load_result = load_config()
+    configure_logging(min_level=load_result.config.log_level)
+
+    logger = get_logger(LOGGER_SCOPE)
+    for issue in load_result.issues:
+        logger.warn(
+            INVALID_CONFIG_VALUE,
+            variable=issue.variable,
+            received=issue.received,
+        )
+    logger.debug(
+        CONFIG_LOADED,
+        environment=load_result.config.environment,
+        log_level=load_result.config.log_level.name,
+    )
+    logger.info(APP_STARTED)
+
+    output = Console() if console is None else console
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    if args.version:
+        output.say(VERSION_TEMPLATE.format(prog=PROG_NAME, version=_resolve_version()))
+        return EXIT_OK
+
+    output.say(parser.format_help().rstrip("\n"))
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
