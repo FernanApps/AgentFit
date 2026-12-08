@@ -8,10 +8,10 @@ set -f
 SOURCE_DIR="src"
 
 # Rutas donde SI se permite el logger nativo (el wrapper). Separadas por espacio.
-ALLOWED=":(exclude)src/core/logging"
+ALLOWED=":(exclude)src/agentfit/core/logging :(exclude)src/agentfit/core/output"
 
 # Patrones prohibidos. Deja solo los de tu stack (lista en docs/logging.md).
-FORBIDDEN='console\.(log|info|warn|error|debug|trace)\(|(^|[^A-Za-z0-9_.])print\(|(^|[^A-Za-z0-9_.])println\(|debugPrint\(|android\.util\.Log|(^|[^A-Za-z0-9_.])Log\.[vdiwe]\(|System\.(out|err)\.|std::(cout|cerr|clog)|Console\.Write|Debug\.WriteLine|OutputDebugString'
+FORBIDDEN='(^|[^A-Za-z0-9_.])print\(|(^|[^A-Za-z0-9_.])logging\.(debug|info|warning|error|critical|getLogger|basicConfig)\(|sys\.(stdout|stderr)\.write'
 
 [ -d "$SOURCE_DIR" ] || exit 0
 
