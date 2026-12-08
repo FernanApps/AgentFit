@@ -21,6 +21,11 @@ obj/
 __pycache__/
 .venv/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+agentfit_out/
 
 # Logs locales
 *.log

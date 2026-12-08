@@ -1,0 +1,17 @@
+[project]
+name = "agentfit"
+version = "0.0.1"
+description = "Herramienta open source para evaluar agentes de código sobre el historial real de tu repositorio."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "FernanApps" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+agentfit = "agentfit.app.main:main"
+
+[build-system]
+requires = ["uv_build==0.12.5"]
+build-backend = "uv_build"
