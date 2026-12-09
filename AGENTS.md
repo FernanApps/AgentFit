@@ -298,8 +298,8 @@ Documentos de referencia:
 | Framework / runtime | CPython + `uv` 0.12.5 (`argparse` de la librería estándar) |
 | Persistencia | Archivos JSON / JSONL (YAML pendiente de aprobación de `PyYAML`) |
 | Build | `uv` + `uv_build==0.12.5` |
-| Tests | `unittest` de la librería estándar (`pytest` pendiente de aprobación) |
-| Lint / formato | Pendiente de aprobación (`ruff` y `mypy`) |
+| Tests | `pytest==9.2.0` (compatible con `unittest` de la librería estándar) |
+| Lint / formato | `ruff==0.17.6` y `mypy==2.4.1` (`strict = true`) |
 
 ## B3. Estructura
 
@@ -333,8 +333,8 @@ Documentos de referencia:
 | Instalar | `uv sync` |
 | Ejecutar | `uv run agentfit --help` |
 | Build | `uv build` |
-| Tests | `uv run python -m unittest discover -s tests -t .` |
-| Lint | Pendiente de aprobación (`ruff` y `mypy`) |
+| Tests | `uv run pytest` |
+| Lint | `uv run ruff check .` · `uv run ruff format --check .` · `uv run mypy` |
 | Checks (stage) | `sh scripts/checks/run-all.sh` (en Git Bash en Windows) |
 | Checks (todo el repo) | `CHECK_MODE=all sh scripts/checks/run-all.sh` (en Git Bash en Windows) |
 
@@ -369,7 +369,8 @@ Documentos de referencia:
 ## B9. Definición de hecho adicional
 
 - `uv build` genera sdist y wheel sin errores, incluyendo `LICENSE` y `NOTICE`.
-- `uv run python -m unittest discover -s tests -t .` pasa completo.
+- `uv run pytest` pasa completo.
+- `uv run ruff check .`, `uv run ruff format --check .` y `uv run mypy` pasan sin errores.
 - `CHECK_MODE=all sh scripts/checks/run-all.sh` pasa sin errores.
 - `uv run agentfit --version` imprime la versión declarada en `pyproject.toml`.
 
