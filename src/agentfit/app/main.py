@@ -16,6 +16,8 @@ from agentfit.app.strings import (
 from agentfit.core.config import load_config
 from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
+from agentfit.features.mining.cli.command import register_mine_subparser, run_mine_command
+from agentfit.features.mining.data.git_history import GitCommitHistoryReader
 
 PACKAGE_NAME = "agentfit"
 LOGGER_SCOPE = "app"
@@ -33,6 +35,8 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=VERSION_HELP,
     )
+    subparsers = parser.add_subparsers(dest="command")
+    register_mine_subparser(subparsers)
     return parser
 
 
@@ -62,6 +66,9 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
     if args.version:
         output.say(VERSION_TEMPLATE.format(prog=PROG_NAME, version=_resolve_version()))
         return EXIT_OK
+
+    if args.command == "mine":
+        return run_mine_command(args, reader=GitCommitHistoryReader(), console=output)
 
     output.say(parser.format_help().rstrip("\n"))
     return EXIT_OK
