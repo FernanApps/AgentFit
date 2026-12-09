@@ -30,6 +30,7 @@ agentfit_out/
 # Logs locales
 *.log
 
-# Plan personal (no se versiona)
+# Plan personal y estado de sesión local (no se versionan)
 PLAN.md
+SESSION.md
 
