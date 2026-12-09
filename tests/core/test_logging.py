@@ -3,10 +3,10 @@
 import unittest
 
 from agentfit.core.logging import (
+    REDACTED_VALUE,
     LogLevel,
     LogMessage,
     MemorySink,
-    REDACTED_VALUE,
     configure_logging,
     get_logger,
 )

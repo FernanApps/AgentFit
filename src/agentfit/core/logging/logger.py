@@ -1,7 +1,7 @@
 """Centralized logging wrapper (rule A7)."""
 
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from agentfit.core.logging.levels import LogLevel
@@ -39,7 +39,7 @@ class Logger:
             scope=self._scope,
             message=message,
             context=redact_context(context),
-            time=datetime.now(timezone.utc).isoformat(),
+            time=datetime.now(UTC).isoformat(),
         )
         for sink in _sinks:
             sink.write(entry)

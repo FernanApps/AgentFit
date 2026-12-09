@@ -1,9 +1,9 @@
 """Unit tests for the minimal CLI entry point."""
 
 import contextlib
-from importlib.metadata import version
 import io
 import unittest
+from importlib.metadata import version
 
 from agentfit.app.main import PACKAGE_NAME, main
 from agentfit.app.strings import CLI_DESCRIPTION

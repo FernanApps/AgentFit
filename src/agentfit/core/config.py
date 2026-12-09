@@ -1,8 +1,8 @@
 """Environment-based application configuration with fail-closed validation (rule A6)."""
 
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass
-import os
 
 from agentfit.core.logging.levels import LogLevel
 

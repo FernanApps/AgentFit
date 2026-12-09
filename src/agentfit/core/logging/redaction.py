@@ -26,6 +26,5 @@ def is_sensitive_key(key: str) -> bool:
 def redact_context(context: Mapping[str, Any]) -> dict[str, Any]:
     """Return a copy of context with sensitive values replaced."""
     return {
-        key: (REDACTED_VALUE if is_sensitive_key(key) else value)
-        for key, value in context.items()
+        key: (REDACTED_VALUE if is_sensitive_key(key) else value) for key, value in context.items()
     }

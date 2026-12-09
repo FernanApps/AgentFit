@@ -18,7 +18,8 @@ class StderrSink:
     """Default sink that writes formatted log lines to stderr."""
 
     def write(self, entry: LogEntry) -> None:
-        base = f"{entry.time} {entry.level.name} [{entry.scope}] {entry.message.code} {entry.message.text}"
+        header = f"{entry.time} {entry.level.name} [{entry.scope}]"
+        base = f"{header} {entry.message.code} {entry.message.text}"
         line = f"{base} {dict(entry.context)}\n" if entry.context else f"{base}\n"
         sys.stderr.write(line)
 
