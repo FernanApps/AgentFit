@@ -109,7 +109,7 @@ class GitCommitHistoryReader:
             raise InvalidRepositoryError(str(repo_path))
 
         validated_since = _validate_since(since)
-        args = ["log", "--no-merges", "--numstat", f"--format={GIT_LOG_FORMAT}"]
+        args = ["log", "--no-merges", "--no-renames", "--numstat", f"--format={GIT_LOG_FORMAT}"]
         if validated_since is not None:
             args.append(f"--since={validated_since}")
 
