@@ -19,12 +19,17 @@ from agentfit.features.mining.domain.ports import (
     CommitHistoryReader,
     HistoryReadError,
     InvalidRepositoryError,
+    PatchReader,
+    TaskBuildError,
+    TaskWriter,
 )
+from agentfit.features.mining.domain.task_builder import build_task
 from agentfit.features.mining.strings import (
     ARG_JSON_HELP,
     ARG_MAX_LINES_HELP,
     ARG_MAX_TASKS_HELP,
     ARG_MIN_LINES_HELP,
+    ARG_OUT_HELP,
     ARG_REPO_HELP,
     ARG_SINCE_HELP,
     CMD_MINE_HELP,
@@ -39,8 +44,11 @@ from agentfit.features.mining.strings import (
     MINE_INVALID_CRITERIA,
     MINE_INVALID_REPO,
     MINE_STARTED,
+    MINE_TASK_SAVED,
+    MINE_TASK_SKIPPED,
     TABLE_HEADER,
     TABLE_SEPARATOR,
+    TASKS_SAVED,
 )
 
 LOGGER_SCOPE = "mining"
@@ -71,6 +79,7 @@ def register_mine_subparser(
         help=ARG_MAX_LINES_HELP,
     )
     parser.add_argument("--json", action="store_true", dest="as_json", help=ARG_JSON_HELP)
+    parser.add_argument("--out", default=None, help=ARG_OUT_HELP)
 
 
 def _format_candidate_row(candidate: CandidateCommit) -> str:
@@ -103,10 +112,35 @@ def _render_output(candidates: list[CandidateCommit], as_json: bool, console: Co
         console.say(_format_candidate_row(candidate))
 
 
+def _save_tasks(
+    candidates: list[CandidateCommit],
+    repo_path: Path,
+    out_dir: Path,
+    criteria: MiningCriteria,
+    patch_reader: PatchReader,
+    writer: TaskWriter,
+) -> int:
+    logger = get_logger(LOGGER_SCOPE)
+    repo_name = repo_path.resolve().name
+    saved = 0
+    for candidate in candidates:
+        try:
+            built = build_task(candidate, repo_name, repo_path, patch_reader, criteria)
+            writer.write(out_dir, built)
+        except (HistoryReadError, TaskBuildError):
+            logger.warn(MINE_TASK_SKIPPED, commit=candidate.sha[:SHORT_SHA_LEN])
+            continue
+        logger.info(MINE_TASK_SAVED, task_id=built.spec.id)
+        saved += 1
+    return saved
+
+
 def run_mine_command(
     args: argparse.Namespace,
     reader: CommitHistoryReader,
     console: Console,
+    patch_reader: PatchReader,
+    writer: TaskWriter,
 ) -> int:
     """Execute the `mine` subcommand using the injected CommitHistoryReader."""
     logger = get_logger(LOGGER_SCOPE)
@@ -140,4 +174,10 @@ def run_mine_command(
     logger.info(MINE_COMPLETED, candidates=len(candidates))
 
     _render_output(candidates, as_json=bool(args.as_json), console=console)
+
+    if args.out is not None:
+        out_dir = Path(args.out)
+        saved = _save_tasks(candidates, repo_path, out_dir, criteria, patch_reader, writer)
+        if not args.as_json:
+            console.say(TASKS_SAVED.format(count=saved, total=len(candidates), path=out_dir))
     return EXIT_OK

@@ -11,7 +11,8 @@ señales de prioridad (bugfix, issue enlazado, alcance acotado y recencia).
 
 - [x] Dominio puro (`models.py`, `filters.py`, `ports.py`) — verificado con `tests/features/mining/test_filters.py`
 - [x] Lector de historial git (`data/git_history.py`) y subcomando `agentfit mine` — verificado con `tests/features/mining/test_git_history.py` y `uv run agentfit mine .`
-- [ ] Construcción de tareas (`task_builder.py`: estado inicial, tests ocultos y `solution.patch`)
+- [x] Construcción de tareas (`domain/task_builder.py`, `data/git_patches.py`, `data/task_store.py`) con `agentfit mine --out DIR`: escribe `task.json`, `solution.patch` y `hidden_tests.patch` — verificado con `tests/features/mining/test_task_output.py` (los parches aplican con `git apply --check` sobre el commit padre)
+- [ ] Rellenar `fail_to_pass` / `pass_to_pass` (requiere ejecutar tests: adaptadores por stack)
 - [ ] Validación (`validator.py`: fail-to-pass, pass-to-pass y estabilidad/flakiness)
 - [ ] Redacción de descripción sin filtrar la solución (`describer.py`)
 
@@ -36,6 +37,8 @@ de `AGENTS.md` (A5) y la regla de agnosticismo al stack (B6).
 | `MINE-03` | `warn` | Repositorio git inválido o inaccesible |
 | `MINE-04` | `error` | Fallo al consultar el historial de git |
 | `MINE-05` | `warn` | Criterios de minería inválidos |
+| `MINE-06` | `info` | Tarea construida y guardada |
+| `MINE-07` | `warn` | Candidato descartado: no se pudo construir la tarea |
 | `MINE-D01` | `debug` | Commits leídos desde git (solo desarrollo) |
 
 ## Reglas propias del módulo
@@ -44,3 +47,7 @@ de `AGENTS.md` (A5) y la regla de agnosticismo al stack (B6).
 - Ninguna regla del módulo hardcodea un lenguaje específico; los patrones de test y exclusión
   siempre entran por `MiningCriteria` (para que futuros adaptadores por stack los sobrescriban).
 - Toda ejecución de `git` pasa lista de argumentos sin `shell=True` y con timeout explícito.
+- Los parches se manejan como `bytes` de punta a punta para no alterar saltos de línea (CRLF/LF).
+- `task.json` no guarda rutas absolutas; solo el nombre del repo. Los binarios quedan fuera del parche.
+- `description` es provisional (mensaje del commit, `description_source = commit_message`) y puede filtrar la solución; el describer anti-filtración queda pendiente.
+- `git log` se invoca con `--no-renames` para que los paths de `numstat` sean exactos.

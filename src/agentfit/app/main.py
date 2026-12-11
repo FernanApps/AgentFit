@@ -18,6 +18,8 @@ from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
 from agentfit.features.mining.cli.command import register_mine_subparser, run_mine_command
 from agentfit.features.mining.data.git_history import GitCommitHistoryReader
+from agentfit.features.mining.data.git_patches import GitPatchReader
+from agentfit.features.mining.data.task_store import FileTaskWriter
 
 PACKAGE_NAME = "agentfit"
 LOGGER_SCOPE = "app"
@@ -68,7 +70,13 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
         return EXIT_OK
 
     if args.command == "mine":
-        return run_mine_command(args, reader=GitCommitHistoryReader(), console=output)
+        return run_mine_command(
+            args,
+            reader=GitCommitHistoryReader(),
+            console=output,
+            patch_reader=GitPatchReader(),
+            writer=FileTaskWriter(),
+        )
 
     output.say(parser.format_help().rstrip("\n"))
     return EXIT_OK
