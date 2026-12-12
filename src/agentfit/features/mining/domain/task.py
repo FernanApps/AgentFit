@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 
 TASK_STATUS_UNVALIDATED = "unvalidated"
+TASK_STATUS_VALIDATED = "validated"
+TASK_STATUS_INVALID = "invalid"
+COMMIT_ID_PATTERN = r"^[0-9a-f]{7,64}$"
 CATEGORY_BUGFIX = "bugfix"
 CATEGORY_UNCLASSIFIED = "unclassified"
 DESCRIPTION_SOURCE_COMMIT_MESSAGE = "commit_message"
@@ -54,6 +57,7 @@ class TaskSpec:
     hidden_tests_patch: str
     difficulty: str
     status: str
+    invalid_reason: str | None = None
 
 
 @dataclass(frozen=True)

@@ -1,11 +1,12 @@
 """Boundary contracts between mining domain and external storage."""
 
 from collections.abc import Sequence
+from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Protocol
 
-from agentfit.features.mining.domain.models import CommitRecord
-from agentfit.features.mining.domain.task import BuiltTask
+from agentfit.features.mining.domain.models import CommitRecord, SuiteRun
+from agentfit.features.mining.domain.task import BuiltTask, TaskSpec
 
 
 class HistoryReadError(Exception):
@@ -18,6 +19,10 @@ class InvalidRepositoryError(HistoryReadError):
 
 class TaskBuildError(Exception):
     """Raised when a task cannot be built or stored safely."""
+
+
+class WorkspaceError(Exception):
+    """Raised when an isolated workspace cannot be created or patched."""
 
 
 class CommitHistoryReader(Protocol):
@@ -47,4 +52,45 @@ class TaskWriter(Protocol):
 
     def write(self, out_dir: Path, built: BuiltTask) -> Path:
         """Write task files under out_dir and return the task directory."""
+        ...
+
+
+class TaskSpecStore(Protocol):
+    """Port that loads and saves the task.json of an existing task."""
+
+    def load(self, task_dir: Path) -> TaskSpec:
+        """Load and validate a task definition (raises TaskBuildError if malformed)."""
+        ...
+
+    def save(self, task_dir: Path, spec: TaskSpec) -> None:
+        """Overwrite the task definition."""
+        ...
+
+
+class Workspace(Protocol):
+    """Isolated checkout of a repository at a given commit."""
+
+    @property
+    def path(self) -> Path:
+        """Directory of the checkout."""
+        ...
+
+    def apply_patch(self, patch_file: Path) -> None:
+        """Apply a patch file (raises WorkspaceError on failure)."""
+        ...
+
+
+class WorkspaceFactory(Protocol):
+    """Port that creates a temporary workspace and cleans it up on exit."""
+
+    def create(self, repo_path: Path, commit: str) -> AbstractContextManager[Workspace]:
+        """Check out commit in an isolated directory."""
+        ...
+
+
+class SuiteRunner(Protocol):
+    """Port that runs the project's test suite (implemented per stack)."""
+
+    def run(self, workdir: Path, timeout_seconds: int) -> SuiteRun:
+        """Run the suite in workdir and return per-test outcomes."""
         ...

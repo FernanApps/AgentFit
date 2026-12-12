@@ -17,9 +17,15 @@ from agentfit.core.config import load_config
 from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
 from agentfit.features.mining.cli.command import register_mine_subparser, run_mine_command
+from agentfit.features.mining.cli.validate_command import (
+    register_validate_subparser,
+    run_validate_command,
+)
 from agentfit.features.mining.data.git_history import GitCommitHistoryReader
 from agentfit.features.mining.data.git_patches import GitPatchReader
-from agentfit.features.mining.data.task_store import FileTaskWriter
+from agentfit.features.mining.data.git_workspace import GitWorkspaceFactory
+from agentfit.features.mining.data.pytest_runner import PytestSuiteRunner
+from agentfit.features.mining.data.task_store import FileTaskStore, FileTaskWriter
 
 PACKAGE_NAME = "agentfit"
 LOGGER_SCOPE = "app"
@@ -39,6 +45,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command")
     register_mine_subparser(subparsers)
+    register_validate_subparser(subparsers)
     return parser
 
 
@@ -76,6 +83,15 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             console=output,
             patch_reader=GitPatchReader(),
             writer=FileTaskWriter(),
+        )
+
+    if args.command == "validate":
+        return run_validate_command(
+            args,
+            console=output,
+            store=FileTaskStore(),
+            factory=GitWorkspaceFactory(),
+            runner=PytestSuiteRunner(),
         )
 
     output.say(parser.format_help().rstrip("\n"))
