@@ -75,3 +75,20 @@ def test_tracks_agent_errors_and_zero_resolved_cost_as_none() -> None:
     assert stats.usd_per_resolved is None
     assert stats.agent_errors == 1
     assert stats.out_of_scope_runs == 1
+
+
+def test_separates_multiple_models_under_same_agent() -> None:
+    runs = [
+        RunSummaryItem(
+            "t1", "opencode", "opencode-go/kimi-k3.1-pro", 1, "resolved", 0.2, 10, 4, 0, 0
+        ),
+        RunSummaryItem(
+            "t1", "opencode", "opencode-go/glm-5.3-flash", 1, "failed_tests", 0.01, 5, 3, 0, 0
+        ),
+    ]
+
+    summary = build_report(runs)
+
+    assert len(summary.agents) == 2
+    assert summary.agents[0].model == "opencode-go/kimi-k3.1-pro"
+    assert summary.agents[1].model == "opencode-go/glm-5.3-flash"

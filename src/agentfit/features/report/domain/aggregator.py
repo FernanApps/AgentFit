@@ -12,7 +12,7 @@ from agentfit.features.report.domain.models import (
 )
 
 
-def _compute_agent_stats(agent: str, runs: Sequence[RunSummaryItem]) -> AgentStats:
+def _compute_agent_stats(agent: str, model: str, runs: Sequence[RunSummaryItem]) -> AgentStats:
     by_task: dict[str, list[RunSummaryItem]] = defaultdict(list)
     for item in runs:
         by_task[item.task_id].append(item)
@@ -30,6 +30,7 @@ def _compute_agent_stats(agent: str, runs: Sequence[RunSummaryItem]) -> AgentSta
 
     return AgentStats(
         agent=agent,
+        model=model,
         total_runs=total_runs,
         unique_tasks=unique_tasks,
         resolved_runs=resolved_runs,
@@ -44,15 +45,15 @@ def _compute_agent_stats(agent: str, runs: Sequence[RunSummaryItem]) -> AgentSta
 
 
 def build_report(runs: Sequence[RunSummaryItem], skipped_files: int = 0) -> ReportSummary:
-    """Group runs by agent and rank agents by reliability (pass^k), then pass@1."""
-    by_agent: dict[str, list[RunSummaryItem]] = defaultdict(list)
+    """Group runs by (agent, model) and rank by reliability (pass^k), then pass@1."""
+    by_pair: dict[tuple[str, str], list[RunSummaryItem]] = defaultdict(list)
     all_tasks: set[str] = set()
     for item in runs:
-        by_agent[item.agent].append(item)
+        by_pair[(item.agent, item.model)].append(item)
         all_tasks.add(item.task_id)
 
-    stats = [_compute_agent_stats(agent, items) for agent, items in by_agent.items()]
-    stats.sort(key=lambda item: (-item.pass_all_k, -item.pass_at_1, item.agent))
+    stats = [_compute_agent_stats(agent, model, items) for (agent, model), items in by_pair.items()]
+    stats.sort(key=lambda item: (-item.pass_all_k, -item.pass_at_1, item.agent, item.model))
     return ReportSummary(
         total_runs=len(runs),
         unique_tasks=len(all_tasks),

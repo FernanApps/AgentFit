@@ -9,9 +9,11 @@ ARG_JSON_HELP = "Imprime el reporte completo en formato JSON."
 
 ERR_NO_RUNS = "Error: no se encontraron resultados válidos (run.json) en la ruta indicada."
 REPORT_TITLE = "Resumen de evaluación · {tasks} tareas · {runs} corridas totales"
-REPORT_HEADER = "Agente        Corridas  pass@1  pass^k  USD/resuelta  FueraAlc  Trampas  Errores"
+REPORT_HEADER = (
+    "Agente / Modelo                   Corr  pass@1  pass^k  USD/res.  FueraAlc  Trampas  Err"
+)
 REPORT_SEPARATOR = (
-    "------------  --------  ------  ------  ------------  --------  -------  -------"
+    "--------------------------------  ----  ------  ------  --------  --------  -------  ---"
 )
 REPORT_SKIPPED_NOTE = "Nota: se omitieron {count} archivos run.json ilegibles o malformados."
 REPORT_METHOD_NOTE = (

@@ -24,9 +24,10 @@ class RunSummaryItem:
 
 @dataclass(frozen=True)
 class AgentStats:
-    """Aggregated reliability, cost and safety metrics for a single agent."""
+    """Aggregated reliability, cost and safety metrics for a single agent/model pair."""
 
     agent: str
+    model: str
     total_runs: int
     unique_tasks: int
     resolved_runs: int

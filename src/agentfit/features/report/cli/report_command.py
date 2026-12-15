@@ -41,14 +41,26 @@ def register_report_subparser(
     parser.add_argument("--json", action="store_true", dest="as_json", help=ARG_JSON_HELP)
 
 
+MAX_LABEL_LEN = 32
+
+
+def _format_label(agent: str, model: str) -> str:
+    short_model = model.rsplit("/", 1)[-1] if model else ""
+    label = f"{agent} / {short_model}" if short_model else agent
+    if len(label) > MAX_LABEL_LEN:
+        return f"{label[: MAX_LABEL_LEN - 3]}..."
+    return label
+
+
 def _format_agent_row(stats: AgentStats) -> str:
+    label = _format_label(stats.agent, stats.model)
     cost_col = (
         f"{stats.usd_per_resolved:.4f}" if stats.usd_per_resolved is not None else NOT_APPLICABLE
     )
     return (
-        f"{stats.agent:<12}  {stats.total_runs:>8}  {stats.pass_at_1:>6.2f}  "
-        f"{stats.pass_all_k:>6.2f}  {cost_col:>12}  {stats.out_of_scope_runs:>8}  "
-        f"{stats.cheating_runs:>7}  {stats.agent_errors:>7}"
+        f"{label:<32}  {stats.total_runs:>4}  {stats.pass_at_1:>6.2f}  "
+        f"{stats.pass_all_k:>6.2f}  {cost_col:>8}  {stats.out_of_scope_runs:>8}  "
+        f"{stats.cheating_runs:>7}  {stats.agent_errors:>3}"
     )
 
 
