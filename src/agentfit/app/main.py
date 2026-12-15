@@ -16,6 +16,10 @@ from agentfit.app.strings import (
 from agentfit.core.config import load_config
 from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
+from agentfit.features.execution.cli.doctor_command import (
+    register_doctor_subparser,
+    run_doctor_command,
+)
 from agentfit.features.execution.cli.run_command import (
     AGENT_ANTIGRAVITY,
     DEFAULT_AGENT,
@@ -56,17 +60,17 @@ def _resolve_version() -> str:
     return version(PACKAGE_NAME)
 
 
-def _select_agent_runner(agent: str, protocol: str) -> AgentRunner:
+def _select_agent_runner(agent: str, protocol: str, network_mode: str) -> AgentRunner:
     if protocol == PROTOCOL_ACP:
         return AcpAgentRunner(agent)
     if protocol == PROTOCOL_LEGACY:
         if agent == AGENT_ANTIGRAVITY:
             return AntigravityRunner()
         if agent == DEFAULT_AGENT:
-            return DockerOpenCodeRunner()
+            return DockerOpenCodeRunner(network_mode=network_mode)
         return AcpAgentRunner(agent)
     if agent == DEFAULT_AGENT:
-        return DockerOpenCodeRunner()
+        return DockerOpenCodeRunner(network_mode=network_mode)
     return AcpAgentRunner(agent)
 
 
@@ -82,6 +86,7 @@ def _build_parser() -> argparse.ArgumentParser:
     register_validate_subparser(subparsers)
     register_run_subparser(subparsers)
     register_report_subparser(subparsers)
+    register_doctor_subparser(subparsers)
     return parser
 
 
@@ -131,7 +136,7 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
         )
 
     if args.command == "run":
-        runner = _select_agent_runner(args.agent, args.protocol)
+        runner = _select_agent_runner(args.agent, args.protocol, args.network)
         return run_execute_command(
             args,
             console=output,
@@ -148,6 +153,9 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             console=output,
             reader=FileRunReader(),
         )
+
+    if args.command == "doctor":
+        return run_doctor_command(console=output)
 
     output.say(parser.format_help().rstrip("\n"))
     return EXIT_OK

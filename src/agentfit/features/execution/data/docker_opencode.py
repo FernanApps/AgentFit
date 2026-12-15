@@ -7,8 +7,14 @@ import time
 import uuid
 from pathlib import Path
 
+from agentfit.features.execution.data.egress_proxy import EgressProxyServer
 from agentfit.features.execution.data.opencode_parser import parse_opencode_jsonl
 from agentfit.features.execution.domain.models import AgentInvocationResult, BudgetLimits
+from agentfit.features.execution.domain.network_policy import (
+    NETWORK_MODE_MODEL_API_ONLY,
+    NetworkEvent,
+    NetworkPolicy,
+)
 from agentfit.features.execution.domain.ports import SandboxUnavailableError
 
 DOCKER_BINARY = "docker"
@@ -24,6 +30,8 @@ CONTAINER_CPUS = "2"
 CONTAINER_MEMORY = "4g"
 CONTAINER_PIDS_LIMIT = "256"
 STATE_TMP_PREFIX = "agentfit-oc-state-"
+HOST_GATEWAY_ALIAS = "host.docker.internal"
+PROXY_BIND_ALL = "0.0.0.0"
 
 
 def _default_dockerfile_dir() -> Path:
@@ -56,6 +64,7 @@ def _build_docker_command(
     config_copy: Path | None,
     share_copy: Path | None,
     auth_volume: str | None = None,
+    proxy_port: int | None = None,
 ) -> list[str]:
     cmd = [
         DOCKER_BINARY,
@@ -85,6 +94,24 @@ def _build_docker_command(
         cmd.extend(["-v", f"{auth_volume}:{CONTAINER_HOME}/.local/share/opencode"])
     elif share_copy is not None:
         cmd.extend(["-v", f"{share_copy.resolve()}:{CONTAINER_HOME}/.local/share/opencode"])
+    if proxy_port is not None:
+        proxy_url = f"http://{HOST_GATEWAY_ALIAS}:{proxy_port}"
+        cmd.extend(
+            [
+                "--add-host",
+                f"{HOST_GATEWAY_ALIAS}:host-gateway",
+                "-e",
+                f"HTTP_PROXY={proxy_url}",
+                "-e",
+                f"HTTPS_PROXY={proxy_url}",
+                "-e",
+                f"http_proxy={proxy_url}",
+                "-e",
+                f"https_proxy={proxy_url}",
+                "-e",
+                "NO_PROXY=localhost,127.0.0.1",
+            ]
+        )
     cmd.extend(
         [
             image,
@@ -109,11 +136,15 @@ class DockerOpenCodeRunner:
         dockerfile_dir: Path | None = None,
         host_home: Path | None = None,
         auth_volume: str = DEFAULT_AUTH_VOLUME,
+        network_mode: str = NETWORK_MODE_MODEL_API_ONLY,
+        network_policy: NetworkPolicy | None = None,
     ) -> None:
         self._image = image
         self._dockerfile_dir = dockerfile_dir or _default_dockerfile_dir()
         self._host_home = host_home or Path.home()
         self._auth_volume = auth_volume
+        self._network_mode = network_mode
+        self._network_policy = network_policy or NetworkPolicy()
 
     def _has_auth_volume(self) -> bool:
         probe = subprocess.run(
@@ -170,9 +201,10 @@ class DockerOpenCodeRunner:
         self,
         exc: subprocess.TimeoutExpired,
         elapsed: float,
+        net_events: tuple[NetworkEvent, ...] = (),
     ) -> AgentInvocationResult:
         partial_out = exc.stdout if isinstance(exc.stdout, str) else ""
-        lines = tuple(partial_out.splitlines())
+        lines = tuple(partial_out.splitlines()) + tuple(ev.to_recording_line() for ev in net_events)
         metrics = parse_opencode_jsonl(lines)
         return AgentInvocationResult(
             exit_code=-1,
@@ -198,11 +230,24 @@ class DockerOpenCodeRunner:
         state_root = Path(tempfile.mkdtemp(prefix=STATE_TMP_PREFIX))
         container_name = f"agentfit-{uuid.uuid4().hex[:12]}"
         start = time.monotonic()
+        proxy: EgressProxyServer | None = None
+        net_events: tuple[NetworkEvent, ...] = ()
         try:
             cfg_copy, share_copy = self._prepare_state_copies(state_root)
             volume = self._auth_volume if self._has_auth_volume() else None
+            proxy_port: int | None = None
+            if self._network_mode == NETWORK_MODE_MODEL_API_ONLY:
+                proxy = EgressProxyServer(policy=self._network_policy, bind_host=PROXY_BIND_ALL)
+                proxy_port = proxy.start()
             command = _build_docker_command(
-                container_name, self._image, workdir, model, cfg_copy, share_copy, volume
+                container_name,
+                self._image,
+                workdir,
+                model,
+                cfg_copy,
+                share_copy,
+                volume,
+                proxy_port=proxy_port,
             )
             try:
                 completed = subprocess.run(
@@ -217,12 +262,20 @@ class DockerOpenCodeRunner:
                 )
             except subprocess.TimeoutExpired as exc:
                 self._force_remove(container_name)
-                return self._timeout_result(exc, time.monotonic() - start)
+                if proxy is not None:
+                    net_events = proxy.events
+                return self._timeout_result(exc, time.monotonic() - start, net_events)
+            finally:
+                if proxy is not None:
+                    net_events = proxy.events
+                    proxy.stop()
         finally:
             shutil.rmtree(state_root, ignore_errors=True)
 
         elapsed = time.monotonic() - start
-        lines = tuple(completed.stdout.splitlines())
+        lines = tuple(completed.stdout.splitlines()) + tuple(
+            ev.to_recording_line() for ev in net_events
+        )
         metrics = parse_opencode_jsonl(lines)
         exceeded = metrics.steps > budget.max_steps or metrics.cost_usd_est > budget.max_total_usd
         error_detail = metrics.error_detail

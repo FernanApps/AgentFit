@@ -15,6 +15,10 @@ from agentfit.features.execution.domain.models import (
     BudgetLimits,
     RunRecord,
 )
+from agentfit.features.execution.domain.network_policy import (
+    NETWORK_MODE_MODEL_API_ONLY,
+    SUPPORTED_NETWORK_MODES,
+)
 from agentfit.features.execution.domain.ports import (
     AgentRunner,
     RunStore,
@@ -26,6 +30,7 @@ from agentfit.features.execution.strings import (
     ARG_MAX_STEPS_HELP,
     ARG_MAX_USD_HELP,
     ARG_MODEL_HELP,
+    ARG_NETWORK_HELP,
     ARG_OUT_HELP,
     ARG_PROTOCOL_HELP,
     ARG_REPO_HELP,
@@ -90,6 +95,12 @@ def register_run_subparser(
         default=PROTOCOL_AUTO,
         choices=SUPPORTED_PROTOCOLS,
         help=ARG_PROTOCOL_HELP,
+    )
+    parser.add_argument(
+        "--network",
+        default=NETWORK_MODE_MODEL_API_ONLY,
+        choices=SUPPORTED_NETWORK_MODES,
+        help=ARG_NETWORK_HELP,
     )
     parser.add_argument("--model", default=DEFAULT_MODEL, help=ARG_MODEL_HELP)
     parser.add_argument("--out", default=DEFAULT_OUT_DIR, help=ARG_OUT_HELP)
