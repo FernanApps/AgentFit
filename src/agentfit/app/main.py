@@ -31,6 +31,11 @@ from agentfit.features.mining.cli.validate_command import (
 from agentfit.features.mining.data.git_history import GitCommitHistoryReader
 from agentfit.features.mining.data.git_patches import GitPatchReader
 from agentfit.features.mining.data.task_store import FileTaskWriter
+from agentfit.features.report.cli.report_command import (
+    register_report_subparser,
+    run_report_command,
+)
+from agentfit.features.report.data.run_reader import FileRunReader
 from agentfit.shared.data.git_workspace import GitWorkspaceFactory
 from agentfit.shared.data.pytest_runner import PytestSuiteRunner
 from agentfit.shared.data.task_store import FileTaskStore
@@ -55,6 +60,7 @@ def _build_parser() -> argparse.ArgumentParser:
     register_mine_subparser(subparsers)
     register_validate_subparser(subparsers)
     register_run_subparser(subparsers)
+    register_report_subparser(subparsers)
     return parser
 
 
@@ -112,6 +118,13 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             agent_runner=DockerOpenCodeRunner(),
             suite_runner=PytestSuiteRunner(),
             run_store=FileRunStore(),
+        )
+
+    if args.command == "report":
+        return run_report_command(
+            args,
+            console=output,
+            reader=FileRunReader(),
         )
 
     output.say(parser.format_help().rstrip("\n"))

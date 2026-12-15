@@ -2,7 +2,7 @@
 
 Herramienta CLI open source que evalúa agentes de código sobre tareas reales minadas del historial de git de tu repositorio: confiabilidad (`pass^k`), costo, detección de trampas, seguridad y optimización automática de configuración.
 
-> **Estado:** en construcción (v0.0.1 — base del proyecto y esqueleto `core`/`app` listos). Ver [PLAN.md](PLAN.md) para el roadmap completo.
+> **Estado:** v0.1 en desarrollo — flujo completo operativo (`mine` → `validate` → `run` en Docker → `report`). Ver [PLAN.md](PLAN.md) para el roadmap completo.
 
 ## Requisitos
 
@@ -21,6 +21,18 @@ uv sync
 ```bash
 uv run agentfit --help
 uv run agentfit --version
+
+# 1. Minar commits candidatos y generar tareas (task.json + parches)
+uv run agentfit mine ./mi-repo --out ./agentfit_out/tasks
+
+# 2. Validar tareas (fail-to-pass, pass-to-pass y estabilidad con pytest)
+uv run agentfit validate ./agentfit_out/tasks --repo ./mi-repo
+
+# 3. Ejecutar agente en sandbox Docker y calificar tras restaurar tests ocultos
+uv run agentfit run ./agentfit_out/tasks --repo ./mi-repo --agent opencode --out ./agentfit_out/runs
+
+# 4. Generar tabla resumen (pass@1, pass^k, costo, alcance y trampas) o JSON
+uv run agentfit report ./agentfit_out/runs
 ```
 
 ## Desarrollo
