@@ -13,6 +13,7 @@ from agentfit.features.execution.domain.ports import SandboxUnavailableError
 
 DOCKER_BINARY = "docker"
 DEFAULT_IMAGE_NAME = "agentfit-opencode-python:2.4.1"
+DEFAULT_AUTH_VOLUME = "agentfit-opencode-auth"
 DOCKER_PROBE_TIMEOUT_SECONDS = 15
 DOCKER_BUILD_TIMEOUT_SECONDS = 600
 DOCKER_KILL_TIMEOUT_SECONDS = 15
@@ -54,6 +55,7 @@ def _build_docker_command(
     model: str,
     config_copy: Path | None,
     share_copy: Path | None,
+    auth_volume: str | None = None,
 ) -> list[str]:
     cmd = [
         DOCKER_BINARY,
@@ -79,7 +81,9 @@ def _build_docker_command(
     ]
     if config_copy is not None:
         cmd.extend(["-v", f"{config_copy.resolve()}:{CONTAINER_HOME}/.config/opencode:ro"])
-    if share_copy is not None:
+    if auth_volume is not None:
+        cmd.extend(["-v", f"{auth_volume}:{CONTAINER_HOME}/.local/share/opencode"])
+    elif share_copy is not None:
         cmd.extend(["-v", f"{share_copy.resolve()}:{CONTAINER_HOME}/.local/share/opencode"])
     cmd.extend(
         [
@@ -104,10 +108,21 @@ class DockerOpenCodeRunner:
         image: str = DEFAULT_IMAGE_NAME,
         dockerfile_dir: Path | None = None,
         host_home: Path | None = None,
+        auth_volume: str = DEFAULT_AUTH_VOLUME,
     ) -> None:
         self._image = image
         self._dockerfile_dir = dockerfile_dir or _default_dockerfile_dir()
         self._host_home = host_home or Path.home()
+        self._auth_volume = auth_volume
+
+    def _has_auth_volume(self) -> bool:
+        probe = subprocess.run(
+            [DOCKER_BINARY, "volume", "inspect", self._auth_volume],
+            capture_output=True,
+            timeout=DOCKER_PROBE_TIMEOUT_SECONDS,
+            check=False,
+        )
+        return probe.returncode == 0
 
     def ensure_ready(self) -> None:
         try:
@@ -184,8 +199,9 @@ class DockerOpenCodeRunner:
         start = time.monotonic()
         try:
             cfg_copy, share_copy = self._prepare_state_copies(state_root)
+            volume = self._auth_volume if self._has_auth_volume() else None
             command = _build_docker_command(
-                container_name, self._image, workdir, model, cfg_copy, share_copy
+                container_name, self._image, workdir, model, cfg_copy, share_copy, volume
             )
             try:
                 completed = subprocess.run(
