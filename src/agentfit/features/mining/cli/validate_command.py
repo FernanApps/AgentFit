@@ -6,18 +6,6 @@ from pathlib import Path
 
 from agentfit.core.logging import get_logger
 from agentfit.core.output import Console
-from agentfit.features.mining.domain.ports import (
-    SuiteRunner,
-    TaskBuildError,
-    TaskSpecStore,
-    WorkspaceFactory,
-)
-from agentfit.features.mining.domain.task import (
-    TASK_FILE,
-    TASK_STATUS_INVALID,
-    TASK_STATUS_VALIDATED,
-    TaskSpec,
-)
 from agentfit.features.mining.domain.validation import (
     DEFAULT_RUNS,
     DEFAULT_TIMEOUT_SECONDS,
@@ -42,6 +30,16 @@ from agentfit.features.mining.strings import (
     VALIDATE_TASK_UNREADABLE,
     VALIDATE_TASK_VALID,
 )
+from agentfit.shared.data.task_store import find_task_dirs
+from agentfit.shared.domain.task import (
+    TASK_STATUS_INVALID,
+    TASK_STATUS_VALIDATED,
+    TaskBuildError,
+    TaskSpec,
+    TaskSpecStore,
+)
+from agentfit.shared.domain.testing import SuiteRunner
+from agentfit.shared.domain.workspace import WorkspaceFactory
 
 LOGGER_SCOPE = "validation"
 EXIT_OK = 0
@@ -63,15 +61,6 @@ def register_validate_subparser(
     parser.add_argument(
         "--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS, help=ARG_TIMEOUT_HELP
     )
-
-
-def find_task_dirs(root: Path) -> list[Path]:
-    """Return `root` itself or its direct subfolders that contain a task.json."""
-    if (root / TASK_FILE).is_file():
-        return [root]
-    if not root.is_dir():
-        return []
-    return sorted(child for child in root.iterdir() if (child / TASK_FILE).is_file())
 
 
 def _apply_result(spec: TaskSpec, result: ValidationResult) -> TaskSpec:

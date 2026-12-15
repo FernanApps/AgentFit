@@ -1,6 +1,5 @@
 """Domain models for mining candidate tasks from git history."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 
 DEFAULT_MIN_SRC_LINES = 5
@@ -81,11 +80,3 @@ class CandidateCommit:
     test_lines: int
     score: int
     signals: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class SuiteRun:
-    """Outcome of one test-suite execution: test id -> outcome (e.g. "passed")."""
-
-    outcomes: Mapping[str, str]
-    timed_out: bool = False

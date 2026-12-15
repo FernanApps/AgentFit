@@ -4,19 +4,19 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from agentfit.features.mining.data.pytest_runner import build_environment, parse_pytest_summary
-from agentfit.features.mining.domain.models import SuiteRun
-from agentfit.features.mining.domain.ports import WorkspaceError
-from agentfit.features.mining.domain.task import (
-    TaskScope,
-    TaskSource,
-    TaskSpec,
-)
 from agentfit.features.mining.domain.validation import (
     classify_tests,
     is_stable,
     validate_task,
 )
+from agentfit.shared.data.pytest_runner import build_environment, parse_pytest_summary
+from agentfit.shared.domain.task import (
+    TaskScope,
+    TaskSource,
+    TaskSpec,
+)
+from agentfit.shared.domain.testing import SuiteRun
+from agentfit.shared.domain.workspace import WorkspaceError
 
 
 def _spec() -> TaskSpec:

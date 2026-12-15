@@ -1,18 +1,23 @@
-"""Domain models for a benchmark task built from a candidate commit."""
+"""Mining-specific task builder types (re-exports shared TaskSpec contract)."""
 
 from dataclasses import dataclass
 
-TASK_STATUS_UNVALIDATED = "unvalidated"
-TASK_STATUS_VALIDATED = "validated"
-TASK_STATUS_INVALID = "invalid"
-COMMIT_ID_PATTERN = r"^[0-9a-f]{7,64}$"
+from agentfit.shared.domain.task import (
+    COMMIT_ID_PATTERN,
+    SOLUTION_PATCH_FILE,
+    TASK_FILE,
+    TASK_STATUS_INVALID,
+    TASK_STATUS_UNVALIDATED,
+    TASK_STATUS_VALIDATED,
+    TESTS_PATCH_FILE,
+    TaskScope,
+    TaskSource,
+    TaskSpec,
+)
+
 CATEGORY_BUGFIX = "bugfix"
 CATEGORY_UNCLASSIFIED = "unclassified"
 DESCRIPTION_SOURCE_COMMIT_MESSAGE = "commit_message"
-
-SOLUTION_PATCH_FILE = "solution.patch"
-TESTS_PATCH_FILE = "hidden_tests.patch"
-TASK_FILE = "task.json"
 
 DIFFICULTY_EASY = "easy"
 DIFFICULTY_MEDIUM = "medium"
@@ -23,47 +28,33 @@ HARD_MIN_FILES = 4
 
 
 @dataclass(frozen=True)
-class TaskSource:
-    """Where the task came from, without any machine-specific path."""
-
-    repo_name: str
-    commit: str
-    parent: str
-    date: str
-
-
-@dataclass(frozen=True)
-class TaskScope:
-    """Paths the agent may touch and paths it must not touch."""
-
-    allowed: tuple[str, ...]
-    forbidden: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class TaskSpec:
-    """Serializable task definition (task.json)."""
-
-    id: str
-    source: TaskSource
-    category: str
-    description: str
-    description_source: str
-    hidden_tests: tuple[str, ...]
-    fail_to_pass: tuple[str, ...]
-    pass_to_pass: tuple[str, ...]
-    scope: TaskScope
-    reference_solution: str
-    hidden_tests_patch: str
-    difficulty: str
-    status: str
-    invalid_reason: str | None = None
-
-
-@dataclass(frozen=True)
 class BuiltTask:
     """Task definition plus the two patches that accompany it."""
 
     spec: TaskSpec
     solution_patch: bytes
     tests_patch: bytes
+
+
+__all__ = [
+    "BuiltTask",
+    "CATEGORY_BUGFIX",
+    "CATEGORY_UNCLASSIFIED",
+    "COMMIT_ID_PATTERN",
+    "DESCRIPTION_SOURCE_COMMIT_MESSAGE",
+    "DIFFICULTY_EASY",
+    "DIFFICULTY_HARD",
+    "DIFFICULTY_MEDIUM",
+    "EASY_MAX_LINES",
+    "HARD_MIN_FILES",
+    "HARD_MIN_LINES",
+    "SOLUTION_PATCH_FILE",
+    "TASK_FILE",
+    "TASK_STATUS_INVALID",
+    "TASK_STATUS_UNVALIDATED",
+    "TASK_STATUS_VALIDATED",
+    "TESTS_PATCH_FILE",
+    "TaskScope",
+    "TaskSource",
+    "TaskSpec",
+]

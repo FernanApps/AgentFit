@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from agentfit.core.logging import is_sensitive_key
-from agentfit.features.mining.domain.models import SuiteRun
+from agentfit.shared.domain.testing import SuiteRun
 
 SUMMARY_MARKER = "short test summary info"
 _RESULT_RE = re.compile(r"^(PASSED|FAILED|ERROR) (\S.*?)(?: - .*)?$")

@@ -8,8 +8,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from agentfit.features.mining.domain.ports import WorkspaceError
-from agentfit.features.mining.domain.task import COMMIT_ID_PATTERN
+from agentfit.shared.domain.task import COMMIT_ID_PATTERN
+from agentfit.shared.domain.workspace import WorkspaceError
 
 GIT_BINARY = "git"
 GIT_TIMEOUT_SECONDS = 120

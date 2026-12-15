@@ -4,13 +4,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from agentfit.features.mining.domain.models import SuiteRun
-from agentfit.features.mining.domain.ports import (
-    SuiteRunner,
-    WorkspaceError,
-    WorkspaceFactory,
-)
-from agentfit.features.mining.domain.task import TaskSpec
+from agentfit.shared.domain.task import TaskSpec
+from agentfit.shared.domain.testing import SuiteRun, SuiteRunner
+from agentfit.shared.domain.workspace import WorkspaceError, WorkspaceFactory
 
 OUTCOME_PASSED = "passed"
 

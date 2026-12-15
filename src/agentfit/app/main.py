@@ -23,9 +23,10 @@ from agentfit.features.mining.cli.validate_command import (
 )
 from agentfit.features.mining.data.git_history import GitCommitHistoryReader
 from agentfit.features.mining.data.git_patches import GitPatchReader
-from agentfit.features.mining.data.git_workspace import GitWorkspaceFactory
-from agentfit.features.mining.data.pytest_runner import PytestSuiteRunner
-from agentfit.features.mining.data.task_store import FileTaskStore, FileTaskWriter
+from agentfit.features.mining.data.task_store import FileTaskWriter
+from agentfit.shared.data.git_workspace import GitWorkspaceFactory
+from agentfit.shared.data.pytest_runner import PytestSuiteRunner
+from agentfit.shared.data.task_store import FileTaskStore
 
 PACKAGE_NAME = "agentfit"
 LOGGER_SCOPE = "app"
