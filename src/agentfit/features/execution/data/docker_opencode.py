@@ -30,11 +30,21 @@ def _default_dockerfile_dir() -> Path:
     return Path(__file__).resolve().parents[5] / "docker" / "opencode-python"
 
 
-def _copy_if_exists(src: Path, dst: Path) -> bool:
-    if not src.exists() or not src.is_dir():
-        return False
-    shutil.copytree(src, dst)
-    return True
+AUTH_FILE_NAME = "auth.json"
+CONFIG_FILE_NAMES: tuple[str, ...] = ("cli.json", "opencode.jsonc", "service.json")
+
+
+def _copy_selected_files(src_dir: Path, dst_dir: Path, names: tuple[str, ...]) -> Path | None:
+    if not src_dir.is_dir():
+        return None
+    copied = False
+    for name in names:
+        candidate = src_dir / name
+        if candidate.is_file():
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(candidate, dst_dir / name)
+            copied = True
+    return dst_dir if copied else None
 
 
 def _build_docker_command(
@@ -135,12 +145,10 @@ class DockerOpenCodeRunner:
             raise SandboxUnavailableError("failed to build sandbox image")
 
     def _prepare_state_copies(self, state_root: Path) -> tuple[Path | None, Path | None]:
-        cfg_dst = state_root / "config"
-        share_dst = state_root / "share"
         cfg_src = self._host_home / ".config" / "opencode"
         share_src = self._host_home / ".local" / "share" / "opencode"
-        cfg_copy = cfg_dst if _copy_if_exists(cfg_src, cfg_dst) else None
-        share_copy = share_dst if _copy_if_exists(share_src, share_dst) else None
+        cfg_copy = _copy_selected_files(cfg_src, state_root / "config", CONFIG_FILE_NAMES)
+        share_copy = _copy_selected_files(share_src, state_root / "share", (AUTH_FILE_NAME,))
         return cfg_copy, share_copy
 
     def _timeout_result(

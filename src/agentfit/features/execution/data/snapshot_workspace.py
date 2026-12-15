@@ -144,18 +144,19 @@ class GitSnapshotWorkspaceFactory:
         work = root / WORK_DIR_NAME
         baseline.mkdir()
         try:
-            archived = subprocess.run(
-                [GIT_BINARY, "-C", str(repo_path), "archive", "--format=tar", commit],
-                capture_output=True,
-                timeout=GIT_TIMEOUT_SECONDS,
-                check=False,
-            )
-            if archived.returncode != 0:
-                raise WorkspaceError("git archive failed")
-            _safe_extract_tar(archived.stdout, baseline)
-            shutil.copytree(baseline, work)
+            try:
+                archived = subprocess.run(
+                    [GIT_BINARY, "-C", str(repo_path), "archive", "--format=tar", commit],
+                    capture_output=True,
+                    timeout=GIT_TIMEOUT_SECONDS,
+                    check=False,
+                )
+                if archived.returncode != 0:
+                    raise WorkspaceError("git archive failed")
+                _safe_extract_tar(archived.stdout, baseline)
+                shutil.copytree(baseline, work)
+            except (OSError, subprocess.SubprocessError, tarfile.TarError) as exc:
+                raise WorkspaceError("could not export commit snapshot") from exc
             yield GitSnapshotWorkspace(baseline=baseline, work=work)
-        except (OSError, subprocess.SubprocessError, tarfile.TarError) as exc:
-            raise WorkspaceError("could not export commit snapshot") from exc
         finally:
             shutil.rmtree(root, ignore_errors=True)
