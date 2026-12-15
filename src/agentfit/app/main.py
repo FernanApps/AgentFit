@@ -16,6 +16,13 @@ from agentfit.app.strings import (
 from agentfit.core.config import load_config
 from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
+from agentfit.features.execution.cli.run_command import (
+    register_run_subparser,
+    run_execute_command,
+)
+from agentfit.features.execution.data.docker_opencode import DockerOpenCodeRunner
+from agentfit.features.execution.data.run_store import FileRunStore
+from agentfit.features.execution.data.snapshot_workspace import GitSnapshotWorkspaceFactory
 from agentfit.features.mining.cli.command import register_mine_subparser, run_mine_command
 from agentfit.features.mining.cli.validate_command import (
     register_validate_subparser,
@@ -47,6 +54,7 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
     register_mine_subparser(subparsers)
     register_validate_subparser(subparsers)
+    register_run_subparser(subparsers)
     return parser
 
 
@@ -93,6 +101,17 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             store=FileTaskStore(),
             factory=GitWorkspaceFactory(),
             runner=PytestSuiteRunner(),
+        )
+
+    if args.command == "run":
+        return run_execute_command(
+            args,
+            console=output,
+            task_store=FileTaskStore(),
+            snapshot_factory=GitSnapshotWorkspaceFactory(),
+            agent_runner=DockerOpenCodeRunner(),
+            suite_runner=PytestSuiteRunner(),
+            run_store=FileRunStore(),
         )
 
     output.say(parser.format_help().rstrip("\n"))

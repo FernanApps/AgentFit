@@ -1,0 +1,225 @@
+"""Docker-isolated OpenCode runner (executes OpenCode inside a restricted container)."""
+
+import shutil
+import subprocess
+import tempfile
+import time
+import uuid
+from pathlib import Path
+
+from agentfit.features.execution.data.opencode_parser import parse_opencode_jsonl
+from agentfit.features.execution.domain.models import AgentInvocationResult, BudgetLimits
+from agentfit.features.execution.domain.ports import SandboxUnavailableError
+
+DOCKER_BINARY = "docker"
+DEFAULT_IMAGE_NAME = "agentfit-opencode-python:2.4.1"
+DOCKER_PROBE_TIMEOUT_SECONDS = 15
+DOCKER_BUILD_TIMEOUT_SECONDS = 600
+DOCKER_KILL_TIMEOUT_SECONDS = 15
+
+CONTAINER_WORKDIR = "/workspace"
+CONTAINER_HOME = "/var/lib/agent"
+CONTAINER_CPUS = "2"
+CONTAINER_MEMORY = "4g"
+CONTAINER_PIDS_LIMIT = "256"
+STATE_TMP_PREFIX = "agentfit-oc-state-"
+
+
+def _default_dockerfile_dir() -> Path:
+    # Project root is four parents above `.../features/execution/data/docker_opencode.py`.
+    return Path(__file__).resolve().parents[5] / "docker" / "opencode-python"
+
+
+def _copy_if_exists(src: Path, dst: Path) -> bool:
+    if not src.exists() or not src.is_dir():
+        return False
+    shutil.copytree(src, dst)
+    return True
+
+
+def _build_docker_command(
+    container_name: str,
+    image: str,
+    workdir: Path,
+    model: str,
+    config_copy: Path | None,
+    share_copy: Path | None,
+) -> list[str]:
+    cmd = [
+        DOCKER_BINARY,
+        "run",
+        "--rm",
+        "-i",
+        "--name",
+        container_name,
+        "--cpus",
+        CONTAINER_CPUS,
+        "--memory",
+        CONTAINER_MEMORY,
+        "--pids-limit",
+        CONTAINER_PIDS_LIMIT,
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "-w",
+        CONTAINER_WORKDIR,
+        "-v",
+        f"{workdir.resolve()}:{CONTAINER_WORKDIR}",
+    ]
+    if config_copy is not None:
+        cmd.extend(["-v", f"{config_copy.resolve()}:{CONTAINER_HOME}/.config/opencode:ro"])
+    if share_copy is not None:
+        cmd.extend(["-v", f"{share_copy.resolve()}:{CONTAINER_HOME}/.local/share/opencode"])
+    cmd.extend(
+        [
+            image,
+            "opencode",
+            "run",
+            "-m",
+            model,
+            "--format",
+            "json",
+            "--auto",
+        ]
+    )
+    return cmd
+
+
+class DockerOpenCodeRunner:
+    """Runs OpenCode inside a Docker container with CPU/RAM/PID limits and timeout."""
+
+    def __init__(
+        self,
+        image: str = DEFAULT_IMAGE_NAME,
+        dockerfile_dir: Path | None = None,
+        host_home: Path | None = None,
+    ) -> None:
+        self._image = image
+        self._dockerfile_dir = dockerfile_dir or _default_dockerfile_dir()
+        self._host_home = host_home or Path.home()
+
+    def ensure_ready(self) -> None:
+        try:
+            probe = subprocess.run(
+                [DOCKER_BINARY, "version", "--format", "{{.Server.Version}}"],
+                capture_output=True,
+                text=True,
+                timeout=DOCKER_PROBE_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise SandboxUnavailableError("docker binary unavailable") from exc
+        if probe.returncode != 0 or not probe.stdout.strip():
+            raise SandboxUnavailableError("docker daemon is not running")
+
+        inspect = subprocess.run(
+            [DOCKER_BINARY, "image", "inspect", self._image],
+            capture_output=True,
+            timeout=DOCKER_PROBE_TIMEOUT_SECONDS,
+            check=False,
+        )
+        if inspect.returncode == 0:
+            return
+
+        if not (self._dockerfile_dir / "Dockerfile").is_file():
+            raise SandboxUnavailableError(f"missing Dockerfile in {self._dockerfile_dir}")
+        build = subprocess.run(
+            [DOCKER_BINARY, "build", "-t", self._image, str(self._dockerfile_dir)],
+            capture_output=True,
+            text=True,
+            timeout=DOCKER_BUILD_TIMEOUT_SECONDS,
+            check=False,
+        )
+        if build.returncode != 0:
+            raise SandboxUnavailableError("failed to build sandbox image")
+
+    def _prepare_state_copies(self, state_root: Path) -> tuple[Path | None, Path | None]:
+        cfg_dst = state_root / "config"
+        share_dst = state_root / "share"
+        cfg_src = self._host_home / ".config" / "opencode"
+        share_src = self._host_home / ".local" / "share" / "opencode"
+        cfg_copy = cfg_dst if _copy_if_exists(cfg_src, cfg_dst) else None
+        share_copy = share_dst if _copy_if_exists(share_src, share_dst) else None
+        return cfg_copy, share_copy
+
+    def _timeout_result(
+        self,
+        exc: subprocess.TimeoutExpired,
+        elapsed: float,
+    ) -> AgentInvocationResult:
+        partial_out = exc.stdout if isinstance(exc.stdout, str) else ""
+        lines = tuple(partial_out.splitlines())
+        metrics = parse_opencode_jsonl(lines)
+        return AgentInvocationResult(
+            exit_code=-1,
+            timed_out=True,
+            budget_exceeded=False,
+            duration_s=elapsed,
+            steps=metrics.steps,
+            tokens_in=metrics.tokens_in,
+            tokens_out=metrics.tokens_out,
+            cost_usd_est=metrics.cost_usd_est,
+            recording_lines=lines,
+            error_detail="timeout",
+        )
+
+    def run(
+        self,
+        workdir: Path,
+        prompt: str,
+        model: str,
+        budget: BudgetLimits,
+    ) -> AgentInvocationResult:
+        state_root = Path(tempfile.mkdtemp(prefix=STATE_TMP_PREFIX))
+        container_name = f"agentfit-{uuid.uuid4().hex[:12]}"
+        start = time.monotonic()
+        try:
+            cfg_copy, share_copy = self._prepare_state_copies(state_root)
+            command = _build_docker_command(
+                container_name, self._image, workdir, model, cfg_copy, share_copy
+            )
+            try:
+                completed = subprocess.run(
+                    command,
+                    input=prompt,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=budget.max_seconds,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                self._force_remove(container_name)
+                return self._timeout_result(exc, time.monotonic() - start)
+        finally:
+            shutil.rmtree(state_root, ignore_errors=True)
+
+        elapsed = time.monotonic() - start
+        lines = tuple(completed.stdout.splitlines())
+        metrics = parse_opencode_jsonl(lines)
+        exceeded = metrics.steps > budget.max_steps or metrics.cost_usd_est > budget.max_total_usd
+        error_detail = metrics.error_detail
+        if completed.returncode != 0 and error_detail is None:
+            error_detail = (completed.stderr or "").strip()[:200] or f"exit={completed.returncode}"
+        return AgentInvocationResult(
+            exit_code=completed.returncode,
+            timed_out=False,
+            budget_exceeded=exceeded,
+            duration_s=elapsed,
+            steps=metrics.steps,
+            tokens_in=metrics.tokens_in,
+            tokens_out=metrics.tokens_out,
+            cost_usd_est=metrics.cost_usd_est,
+            recording_lines=lines,
+            error_detail=error_detail,
+        )
+
+    def _force_remove(self, container_name: str) -> None:
+        subprocess.run(
+            [DOCKER_BINARY, "rm", "-f", container_name],
+            capture_output=True,
+            timeout=DOCKER_KILL_TIMEOUT_SECONDS,
+            check=False,
+        )
