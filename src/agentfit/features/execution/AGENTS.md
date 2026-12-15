@@ -12,9 +12,9 @@ pasos y gasto, restaura los tests ocultos tras la ejecución, califica `fail_to_
 
 - [x] Dominio puro (`models.py`, `ports.py`, `grading.py`, `executor.py`) — verificado con `tests/features/execution/test_grading_and_parser.py`
 - [x] Snapshot sin `.git` (`data/snapshot_workspace.py`) y almacenamiento (`data/run_store.py`) — verificado con `tests/features/execution/test_execution_integration.py` (agente honesto y agente tramposo)
-- [x] Parser JSONL de OpenCode (`data/opencode_parser.py`) y runner Docker (`data/docker_opencode.py` + `docker/opencode-python/Dockerfile`) — pendiente de corrida real con Docker Desktop encendido
+- [x] Parser JSONL de OpenCode (`data/opencode_parser.py`) y runner Docker (`data/docker_opencode.py` + `docker/opencode-python/Dockerfile`) — verificado en corridas reales con Docker Desktop
+- [x] Cliente ACP multi-agente JSON-RPC 2.0 (`domain/acp_policy.py`, `data/acp_registry.py`, `data/acp_protocol.py`, `data/acp_client.py`) con política de permisos común, grabación JSONL redactada y soporte para `opencode`, `antigravity`, `claude` y `codex` — verificado con agente ACP falso (`test_acp_policy.py`, `test_acp_client_integration.py`)
 - [ ] Proxy de salida con lista blanca de dominios de API del modelo (Semana 3)
-- [ ] Cliente ACP multi-agente (Semana 2)
 
 ## Datos críticos verificados
 
@@ -23,6 +23,8 @@ pasos y gasto, restaura los tests ocultos tras la ejecución, califica `fail_to_
 | Eventos JSONL de OpenCode | `tool_use` (pasos) y `step_finish` (`part.cost`, `part.tokens.input/output`) en `data/opencode_parser.py` | OpenCode v2.4.1 (`--format json`) | 2026-12-11 |
 | Paquete npm en sandbox | `@opencode/cli@2.4.1` en `docker/opencode-python/Dockerfile` | `npm view @opencode/cli@2.4.1` | 2026-12-11 |
 | Ubicación de estado OpenCode | `~/.config/opencode` y `~/.local/share/opencode` (copiados a temp por corrida) | OpenCode v2.4.1 en Windows | 2026-12-15 |
+| Handshake y modelo ACP (OpenCode) | `initialize` (`protocolVersion=1`), `session/new` (`configOptions`), `session/set_config_option` (`configId="model"`); `session/set_model` devuelve `-32601` | OpenCode v2.5.1 (`opencode acp`) | 2026-12-15 |
+| Handshake y modelo ACP (Antigravity) | `initialize` (`protocolVersion=1`), `session/new` (`models`), `session/set_model` y `session/set_config_option` soportados | Antigravity ACP Server v1.5.31 (`agy acp`) | 2026-12-15 |
 
 ## Cómo se investigó o derivó
 
@@ -40,7 +42,9 @@ eso la ejecución real exige aislamiento por contenedor Docker (`DockerOpenCodeR
 | `EXEC-04` | `warn` | Tope global de gasto alcanzado |
 | `EXEC-05` | `error` | Docker no disponible para ejecutar el sandbox |
 | `EXEC-06` | `info/warn` | Tarea omitida por no estar validada o ser ilegible |
+| `EXEC-07` | `warn` | Permiso ACP denegado por política común |
 | `EXEC-D01` | `debug` | Proceso del agente finalizado (solo desarrollo) |
+| `EXEC-D02` | `debug` | Evento de sesión ACP (solo desarrollo) |
 
 ## Reglas propias del módulo
 

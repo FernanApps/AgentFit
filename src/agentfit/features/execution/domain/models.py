@@ -43,6 +43,7 @@ class AgentInvocationResult:
     tokens_in: int
     tokens_out: int
     cost_usd_est: float
+    tokens_reasoning: int = 0
     recording_lines: tuple[str, ...] = ()
     error_detail: str | None = None
 
@@ -79,4 +80,5 @@ class RunRecord:
     cost_usd_est: float
     recording: str
     agent_patch: str
+    tokens_reasoning: int = 0
     error_detail: str | None = None

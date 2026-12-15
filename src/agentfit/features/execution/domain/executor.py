@@ -75,6 +75,7 @@ def _build_record(
         steps=invocation.steps,
         tokens_in=invocation.tokens_in,
         tokens_out=invocation.tokens_out,
+        tokens_reasoning=invocation.tokens_reasoning,
         cost_usd_est=round(invocation.cost_usd_est, 6),
         recording=RECORDING_FILE,
         agent_patch=AGENT_PATCH_FILE,

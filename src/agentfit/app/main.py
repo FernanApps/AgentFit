@@ -18,9 +18,13 @@ from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
 from agentfit.features.execution.cli.run_command import (
     AGENT_ANTIGRAVITY,
+    DEFAULT_AGENT,
+    PROTOCOL_ACP,
+    PROTOCOL_LEGACY,
     register_run_subparser,
     run_execute_command,
 )
+from agentfit.features.execution.data.acp_client import AcpAgentRunner
 from agentfit.features.execution.data.antigravity_runner import AntigravityRunner
 from agentfit.features.execution.data.docker_opencode import DockerOpenCodeRunner
 from agentfit.features.execution.data.run_store import FileRunStore
@@ -50,6 +54,20 @@ EXIT_OK = 0
 
 def _resolve_version() -> str:
     return version(PACKAGE_NAME)
+
+
+def _select_agent_runner(agent: str, protocol: str) -> AgentRunner:
+    if protocol == PROTOCOL_ACP:
+        return AcpAgentRunner(agent)
+    if protocol == PROTOCOL_LEGACY:
+        if agent == AGENT_ANTIGRAVITY:
+            return AntigravityRunner()
+        if agent == DEFAULT_AGENT:
+            return DockerOpenCodeRunner()
+        return AcpAgentRunner(agent)
+    if agent == DEFAULT_AGENT:
+        return DockerOpenCodeRunner()
+    return AcpAgentRunner(agent)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -113,9 +131,7 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
         )
 
     if args.command == "run":
-        runner: AgentRunner = (
-            AntigravityRunner() if args.agent == AGENT_ANTIGRAVITY else DockerOpenCodeRunner()
-        )
+        runner = _select_agent_runner(args.agent, args.protocol)
         return run_execute_command(
             args,
             console=output,

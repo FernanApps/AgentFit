@@ -27,6 +27,7 @@ from agentfit.features.execution.strings import (
     ARG_MAX_USD_HELP,
     ARG_MODEL_HELP,
     ARG_OUT_HELP,
+    ARG_PROTOCOL_HELP,
     ARG_REPO_HELP,
     ARG_RUNS_HELP,
     ARG_TASKS_DIR_HELP,
@@ -62,7 +63,15 @@ EXIT_ERROR = 1
 GIT_DIR_NAME = ".git"
 DEFAULT_AGENT = "opencode"
 AGENT_ANTIGRAVITY = "antigravity"
-SUPPORTED_AGENTS: frozenset[str] = frozenset({DEFAULT_AGENT, AGENT_ANTIGRAVITY})
+AGENT_CLAUDE = "claude"
+AGENT_CODEX = "codex"
+SUPPORTED_AGENTS: frozenset[str] = frozenset(
+    {DEFAULT_AGENT, AGENT_ANTIGRAVITY, AGENT_CLAUDE, AGENT_CODEX}
+)
+PROTOCOL_AUTO = "auto"
+PROTOCOL_ACP = "acp"
+PROTOCOL_LEGACY = "legacy"
+SUPPORTED_PROTOCOLS: tuple[str, ...] = (PROTOCOL_AUTO, PROTOCOL_ACP, PROTOCOL_LEGACY)
 DEFAULT_MODEL = "opencode/deepseek-v4.1-flash-free"
 DEFAULT_OUT_DIR = "agentfit_out/runs"
 SECONDS_PER_MINUTE = 60
@@ -76,6 +85,12 @@ def register_run_subparser(
     parser.add_argument("tasks_dir", help=ARG_TASKS_DIR_HELP)
     parser.add_argument("--repo", required=True, help=ARG_REPO_HELP)
     parser.add_argument("--agent", default=DEFAULT_AGENT, help=ARG_AGENT_HELP)
+    parser.add_argument(
+        "--protocol",
+        default=PROTOCOL_AUTO,
+        choices=SUPPORTED_PROTOCOLS,
+        help=ARG_PROTOCOL_HELP,
+    )
     parser.add_argument("--model", default=DEFAULT_MODEL, help=ARG_MODEL_HELP)
     parser.add_argument("--out", default=DEFAULT_OUT_DIR, help=ARG_OUT_HELP)
     parser.add_argument("--runs", type=int, default=1, help=ARG_RUNS_HELP)

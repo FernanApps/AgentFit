@@ -6,7 +6,8 @@ from agentfit.core.logging import LogMessage
 CMD_RUN_HELP = "Ejecuta un agente de código sobre tareas validadas en un entorno aislado."
 ARG_TASKS_DIR_HELP = "Carpeta con tareas validadas (task.json)."
 ARG_REPO_HELP = "Repositorio git original del que se minaron las tareas."
-ARG_AGENT_HELP = "Agente a ejecutar (opencode | antigravity)."
+ARG_AGENT_HELP = "Agente a ejecutar (opencode | antigravity | claude | codex)."
+ARG_PROTOCOL_HELP = "Protocolo de ejecución (auto | acp | legacy)."
 ARG_MODEL_HELP = "Identificador del modelo (ej. opencode/deepseek-v4.1-flash-free)."
 ARG_OUT_HELP = "Carpeta donde guardar run.json, agent.patch y recording.jsonl."
 ARG_RUNS_HELP = "Número de corridas por tarea."
@@ -34,4 +35,6 @@ EXEC_WORKSPACE_ERR = LogMessage(code="EXEC-03", text="Error al preparar el works
 EXEC_BUDGET_HALT = LogMessage(code="EXEC-04", text="Tope global de gasto alcanzado")
 EXEC_DOCKER_ERR = LogMessage(code="EXEC-05", text="Docker no disponible para ejecutar el sandbox")
 EXEC_TASK_SKIPPED = LogMessage(code="EXEC-06", text="Tarea omitida por no estar validada")
+EXEC_ACP_PERM_DENIED = LogMessage(code="EXEC-07", text="Permiso ACP denegado por política")
 EXEC_D_AGENT_DONE = LogMessage(code="EXEC-D01", text="Proceso del agente finalizado")
+EXEC_D_ACP_EVENT = LogMessage(code="EXEC-D02", text="Evento de sesión ACP")

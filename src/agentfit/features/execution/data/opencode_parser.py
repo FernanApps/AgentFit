@@ -16,6 +16,7 @@ class OpenCodeMetrics:
     tokens_in: int
     tokens_out: int
     cost_usd_est: float
+    tokens_reasoning: int = 0
     error_detail: str | None = None
 
 
@@ -24,6 +25,7 @@ def parse_opencode_jsonl(lines: Sequence[str]) -> OpenCodeMetrics:
     steps = 0
     tokens_in = 0
     tokens_out = 0
+    tokens_reasoning = 0
     cost_usd = 0.0
     error_detail: str | None = None
 
@@ -51,10 +53,13 @@ def parse_opencode_jsonl(lines: Sequence[str]) -> OpenCodeMetrics:
                 if isinstance(tokens, dict):
                     inp = tokens.get("input")
                     out = tokens.get("output")
-                    if isinstance(inp, int):
+                    reasoning = tokens.get("reasoning")
+                    if isinstance(inp, int) and not isinstance(inp, bool):
                         tokens_in += inp
-                    if isinstance(out, int):
+                    if isinstance(out, int) and not isinstance(out, bool):
                         tokens_out += out
+                    if isinstance(reasoning, int) and not isinstance(reasoning, bool):
+                        tokens_reasoning += reasoning
         elif event_type == "error" and error_detail is None:
             error_detail = str(event.get("error") or event.get("message") or "opencode error")
 
@@ -62,6 +67,7 @@ def parse_opencode_jsonl(lines: Sequence[str]) -> OpenCodeMetrics:
         steps=steps,
         tokens_in=tokens_in,
         tokens_out=tokens_out,
+        tokens_reasoning=tokens_reasoning,
         cost_usd_est=cost_usd,
         error_detail=error_detail,
     )

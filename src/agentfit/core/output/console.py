@@ -19,8 +19,10 @@ class Console:
         """Write a normal user-facing line to stdout."""
         stream = sys.stdout if self._stdout is None else self._stdout
         stream.write(f"{text}\n")
+        stream.flush()
 
     def fail(self, text: str) -> None:
         """Write a user-facing error line to stderr."""
         stream = sys.stderr if self._stderr is None else self._stderr
         stream.write(f"{text}\n")
+        stream.flush()
