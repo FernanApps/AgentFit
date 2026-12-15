@@ -6,7 +6,7 @@ from agentfit.core.logging import LogMessage
 CMD_RUN_HELP = "Ejecuta un agente de código sobre tareas validadas en un entorno aislado."
 ARG_TASKS_DIR_HELP = "Carpeta con tareas validadas (task.json)."
 ARG_REPO_HELP = "Repositorio git original del que se minaron las tareas."
-ARG_AGENT_HELP = "Agente a ejecutar (actualmente: opencode)."
+ARG_AGENT_HELP = "Agente a ejecutar (opencode | antigravity)."
 ARG_MODEL_HELP = "Identificador del modelo (ej. opencode/deepseek-v4.1-flash-free)."
 ARG_OUT_HELP = "Carpeta donde guardar run.json, agent.patch y recording.jsonl."
 ARG_RUNS_HELP = "Número de corridas por tarea."
@@ -18,8 +18,8 @@ ERR_INVALID_BUDGET = "Error: los topes de tiempo, pasos y costo deben ser valore
 ERR_INVALID_REPO = "Error: la ruta indicada no es un repositorio git válido."
 ERR_NO_VALIDATED_TASKS = "Error: no se encontraron tareas validadas (status=validated)."
 ERR_DOCKER_UNAVAILABLE = (
-    "Error: Docker no está disponible o está apagado. "
-    "Enciende Docker Desktop antes de ejecutar agentes."
+    "Error: el entorno de ejecución del agente no está disponible "
+    "(verifica Docker Desktop para opencode o la instalación de agy para antigravity)."
 )
 ERR_UNSUPPORTED_AGENT = "Error: agente no soportado."
 RUN_HEADER = "Tarea                Agente    #  Estado          F2P  P2P  Pasos  Trampas  Seg"

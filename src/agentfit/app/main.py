@@ -17,12 +17,15 @@ from agentfit.core.config import load_config
 from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
 from agentfit.features.execution.cli.run_command import (
+    AGENT_ANTIGRAVITY,
     register_run_subparser,
     run_execute_command,
 )
+from agentfit.features.execution.data.antigravity_runner import AntigravityRunner
 from agentfit.features.execution.data.docker_opencode import DockerOpenCodeRunner
 from agentfit.features.execution.data.run_store import FileRunStore
 from agentfit.features.execution.data.snapshot_workspace import GitSnapshotWorkspaceFactory
+from agentfit.features.execution.domain.ports import AgentRunner
 from agentfit.features.mining.cli.command import register_mine_subparser, run_mine_command
 from agentfit.features.mining.cli.validate_command import (
     register_validate_subparser,
@@ -110,12 +113,15 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
         )
 
     if args.command == "run":
+        runner: AgentRunner = (
+            AntigravityRunner() if args.agent == AGENT_ANTIGRAVITY else DockerOpenCodeRunner()
+        )
         return run_execute_command(
             args,
             console=output,
             task_store=FileTaskStore(),
             snapshot_factory=GitSnapshotWorkspaceFactory(),
-            agent_runner=DockerOpenCodeRunner(),
+            agent_runner=runner,
             suite_runner=PytestSuiteRunner(),
             run_store=FileRunStore(),
         )
