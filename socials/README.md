@@ -33,3 +33,7 @@ Pide en este proyecto:
 ### Semana 05 — Estadística real (bootstrap IC 95% + McNemar pareado) y reporte HTML autocontenido
 1. [01 — El benchmark te dice "1.00 vs 0.50", la estadística te dice "no concluyente"](semana-05/01-estadistica-no-concluyente-bootstrap-mcnemar.md) — Bootstrap de 10.000 iteraciones + McNemar exacto sobre 22 corridas reales destapando el sesgo de cobertura automáticamente.
 2. [02 — Un reporte HTML completo con gráficos SVG... sin instalar ni una librería](semana-05/02-reporte-html-un-solo-archivo-cero-deps.md) — `agentfit report --html`: un solo archivo autocontenido con SVG inline, escape seguro y cero dependencias de runtime.
+
+### Semana 06 — Detector de trampas (`agentfit grade`), taxonomía de fallas y mutation testing
+1. [01 — Auditamos 22 corridas reales de 6 modelos: ¿hicieron trampa o cómo fallaron?](semana-06/01-como-fallan-de-verdad-los-agentes-taxonomia.md) — `agentfit grade` sobre 22 corridas reales: 0 trampas y el 100% de las 6 fallas clasificadas como `partial_solution`.
+2. [02 — ¿Y si tus tests son tan flojos que cualquier agente pasa sin resolver nada?](semana-06/02-mutation-testing-para-atrapar-tests-debiles.md) — Mutation testing agnóstico al stack sobre `solution.patch` (`MIN_MUTATION_SCORE = 0.60`) y calibración de jueces con kappa de Cohen.
