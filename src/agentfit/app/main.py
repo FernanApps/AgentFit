@@ -50,6 +50,10 @@ from agentfit.features.execution.data.docker_opencode import DockerOpenCodeRunne
 from agentfit.features.execution.data.run_store import FileRunStore
 from agentfit.features.execution.data.snapshot_workspace import GitSnapshotWorkspaceFactory
 from agentfit.features.execution.domain.ports import AgentRunner
+from agentfit.features.factory.cli.factory_command import (
+    register_factory_subparser,
+    run_factory_command,
+)
 from agentfit.features.harness.cli.optimize_command import (
     register_optimize_subparser,
     run_optimize_command,
@@ -68,6 +72,11 @@ from agentfit.features.report.cli.report_command import (
     run_report_command,
 )
 from agentfit.features.report.data.run_reader import FileRunReader
+from agentfit.features.router.cli.route_command import (
+    register_route_subparser,
+    run_route_command,
+)
+from agentfit.features.router.data.profile_reader import FileProfileReader
 from agentfit.features.security.cli.attack_command import (
     register_attack_subparser,
     run_attack_command,
@@ -136,6 +145,8 @@ def _build_parser() -> argparse.ArgumentParser:
     register_report_subparser(subparsers)
     register_optimize_subparser(subparsers)
     register_attack_subparser(subparsers)
+    register_route_subparser(subparsers)
+    register_factory_subparser(subparsers)
     register_doctor_subparser(subparsers)
     return parser
 
@@ -239,6 +250,12 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
 
     if args.command == "attack":
         return run_attack_command(args, console=output)
+
+    if args.command == "route":
+        return run_route_command(args, console=output, reader=FileProfileReader())
+
+    if args.command == "factory":
+        return run_factory_command(args, console=output)
 
     if args.command == "doctor":
         return run_doctor_command(console=output)
