@@ -29,3 +29,7 @@ Pide en este proyecto:
 ### Semana 04 — Describer anti-filtración y arquitectura agnóstica al stack (Python, Gradle y npm)
 1. [01 — El error silencioso de los benchmarks de IA: filtrar la solución en el prompt](semana-04/01-el-error-oculto-filtrar-la-solucion-en-el-prompt.md) — Cómo `describer.py` detecta y redacta símbolos privados o fragmentos de `solution.patch` + `--review-descriptions`.
 2. [02 — Diseñamos un evaluador de IA que NO sabe qué lenguaje está evaluando](semana-04/02-un-evaluador-que-no-sabe-que-lenguaje-evalua.md) — Contrato común `StackAdapter`, autodetección `--adapter auto` y soporte para Python (`pytest`), Gradle (JUnit XML) y npm (Jest/Vitest/TAP).
+
+### Semana 05 — Estadística real (bootstrap IC 95% + McNemar pareado) y reporte HTML autocontenido
+1. [01 — El benchmark te dice "1.00 vs 0.50", la estadística te dice "no concluyente"](semana-05/01-estadistica-no-concluyente-bootstrap-mcnemar.md) — Bootstrap de 10.000 iteraciones + McNemar exacto sobre 22 corridas reales destapando el sesgo de cobertura automáticamente.
+2. [02 — Un reporte HTML completo con gráficos SVG... sin instalar ni una librería](semana-05/02-reporte-html-un-solo-archivo-cero-deps.md) — `agentfit report --html`: un solo archivo autocontenido con SVG inline, escape seguro y cero dependencias de runtime.
