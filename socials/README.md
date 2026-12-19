@@ -49,3 +49,7 @@ Pide en este proyecto:
 ### Semanas 10–11 — Router inteligente (`agentfit route`) y modo fábrica seguro (`agentfit factory`)
 1. [01 — Router inteligente: qué agente usar según tu presupuesto o confiabilidad](semana-10/01-router-inteligente-confiabilidad-vs-costo.md) — `agentfit route` por `reliability`, `cost` y `balanced`, con penalización a agentes tramposos.
 2. [02 — Modo fábrica con agentes de IA: 5 compuertas, cero merge automático y botón `--halt`](semana-10/02-modo-fabrica-compuertas-y-boton-halt.md) — `agentfit factory`: compuertas deterministas, PR-only por defecto y bloqueo de emergencia fail-closed.
+
+### Semana 12 — Lanzamiento v1.0.0, metodología abierta y suites curadas
+1. [01 — De cero a AgentFit v1.0.0: 10 comandos, 3 stacks y cero dependencias](semana-12/01-de-cero-a-agentfit-v1-lanzamiento.md) — Cierre del roadmap: `agentfit 1.0.0`, 10 comandos CLI, 118 tests, `mypy --strict` en 188 archivos y 0 deps de runtime.
+2. [02 — Por qué un buen benchmark declara sus propios límites (metodología abierta)](semana-12/02-metodologia-abierta-y-suites-curadas.md) — `docs/methodology.md`, `docs/adapters.md` y suites curadas `android-kmp` y `typescript-node`.
