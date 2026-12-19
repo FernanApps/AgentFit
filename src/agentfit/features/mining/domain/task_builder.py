@@ -3,13 +3,13 @@
 import re
 from pathlib import Path, PurePosixPath
 
+from agentfit.features.mining.domain.describer import describe_task
 from agentfit.features.mining.domain.filters import SIGNAL_BUGFIX
 from agentfit.features.mining.domain.models import CandidateCommit, MiningCriteria
 from agentfit.features.mining.domain.ports import PatchReader, TaskBuildError
 from agentfit.features.mining.domain.task import (
     CATEGORY_BUGFIX,
     CATEGORY_UNCLASSIFIED,
-    DESCRIPTION_SOURCE_COMMIT_MESSAGE,
     DIFFICULTY_EASY,
     DIFFICULTY_HARD,
     DIFFICULTY_MEDIUM,
@@ -73,6 +73,7 @@ def build_task(
     if not solution.strip() or not tests.strip():
         raise TaskBuildError(candidate.sha)
 
+    described = describe_task(candidate.subject, solution, tests)
     is_bugfix = SIGNAL_BUGFIX in candidate.signals
     spec = TaskSpec(
         id=f"{slugify(repo_name)}-{candidate.sha[:SHORT_SHA_LEN]}",
@@ -83,8 +84,8 @@ def build_task(
             date=candidate.date,
         ),
         category=CATEGORY_BUGFIX if is_bugfix else CATEGORY_UNCLASSIFIED,
-        description=candidate.subject,
-        description_source=DESCRIPTION_SOURCE_COMMIT_MESSAGE,
+        description=described.description,
+        description_source=described.source,
         hidden_tests=candidate.test_files,
         fail_to_pass=(),
         pass_to_pass=(),
@@ -97,4 +98,9 @@ def build_task(
         difficulty=estimate_difficulty(candidate.src_lines, len(candidate.src_files)),
         status=TASK_STATUS_UNVALIDATED,
     )
-    return BuiltTask(spec=spec, solution_patch=solution, tests_patch=tests)
+    return BuiltTask(
+        spec=spec,
+        solution_patch=solution,
+        tests_patch=tests,
+        description_sanitized=described.sanitized,
+    )

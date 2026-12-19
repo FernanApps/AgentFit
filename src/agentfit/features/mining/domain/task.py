@@ -34,6 +34,7 @@ class BuiltTask:
     spec: TaskSpec
     solution_patch: bytes
     tests_patch: bytes
+    description_sanitized: bool = False
 
 
 __all__ = [

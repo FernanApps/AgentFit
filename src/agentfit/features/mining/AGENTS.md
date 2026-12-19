@@ -13,10 +13,9 @@ señales de prioridad (bugfix, issue enlazado, alcance acotado y recencia).
 - [x] Lector de historial git (`data/git_history.py`) y subcomando `agentfit mine` — verificado con `tests/features/mining/test_git_history.py` y `uv run agentfit mine .`
 - [x] Construcción de tareas (`domain/task_builder.py`, `data/git_patches.py`, `data/task_store.py`) con `agentfit mine --out DIR`: escribe `task.json`, `solution.patch` y `hidden_tests.patch` — verificado con `tests/features/mining/test_task_output.py` (los parches aplican con `git apply --check` sobre el commit padre)
 - [x] Validación (`domain/validation.py`, `data/git_workspace.py`, `data/pytest_runner.py`) con `agentfit validate DIR --repo REPO [--runs N] [--timeout S]`: crea un worktree temporal del commit padre, aplica los tests ocultos ("antes"), luego la solución ("después"), repite `--runs` veces (3 por defecto) y rellena `fail_to_pass`/`pass_to_pass`; marca la tarea `validated` o `invalid` con motivo — verificado con `tests/features/mining/test_validate_command.py` y `test_validation.py`, y sobre una tarea real de este repo (2 F2P, 7 P2P)
+- [x] Redacción de descripción sin filtrar la solución (`domain/describer.py`) e integración con `--review-descriptions` en `agentfit mine` — verificado con `tests/features/mining/test_describer.py`
 - [ ] Mutation testing para detectar tareas débiles (adaptadores)
 - [ ] Detección de compilación del estado inicial (categoría `build`)
-- [ ] Validación (`validator.py`: fail-to-pass, pass-to-pass y estabilidad/flakiness)
-- [ ] Redacción de descripción sin filtrar la solución (`describer.py`)
 
 ## Datos críticos verificados
 
@@ -44,6 +43,7 @@ de `AGENTS.md` (A5) y la regla de agnosticismo al stack (B6).
 | `MINE-08` | `info` | Tarea validada |
 | `MINE-09` | `info` | Tarea inválida (con `reason` en el contexto) |
 | `MINE-10` | `warn` | task.json ilegible o malformado |
+| `MINE-11` | `info` | Descripción sanitizada por posible filtración de la solución |
 | `MINE-D01` | `debug` | Commits leídos desde git (solo desarrollo) |
 
 ## Reglas propias del módulo
