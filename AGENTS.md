@@ -346,6 +346,7 @@ Documentos de referencia:
 - **Nada se fusiona solo:** el modo fábrica abre Pull Requests y nunca hace merge automático sin permiso explícito.
 - **Coordinación determinista:** el orden de ejecución, los reintentos y los límites los decide el código, nunca un modelo.
 - **Agnóstico al stack:** ningún módulo del núcleo conoce el lenguaje del repositorio evaluado; todo lo específico vive en adaptadores.
+- **Documentación semanal en redes (`fernanapps-socials`):** al cerrar cada semana del roadmap (`PLAN.md`), se debe invocar obligatoriamente el skill `.agents/skills/fernanapps-socials/SKILL.md` para documentar el avance real con evidencia del repo en `socials/semana-NN/` y actualizar `socials/README.md`.
 
 ### Destinos de log por entorno
 
@@ -373,6 +374,7 @@ Documentos de referencia:
 - `uv run ruff check .`, `uv run ruff format --check .` y `uv run mypy` pasan sin errores.
 - `CHECK_MODE=all sh scripts/checks/run-all.sh` pasa sin errores.
 - `uv run agentfit --version` imprime la versión declarada en `pyproject.toml`.
+- Al cerrar una semana del roadmap: existen 2–3 guiones reales en `socials/semana-NN/` generados con `fernanapps-socials` e indexados en `socials/README.md` (sin secretos ni rutas personales).
 
 ## B10. Configuración de checks
 

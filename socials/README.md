@@ -20,3 +20,12 @@ Pide en este proyecto:
 1. [01 — El modelo más caro pensó 6 veces más y perdió contra dos modelos Flash](semana-02/01-caro-vs-flash-razonamiento.md) — Hallazgo real: `kimi-k3.1-pro` (5,065 tok, `pass@1 = 0.50`) vs. `deepseek-v4.1-flash` y `glm-5.3-flash` (~900 tok, `pass@1 = 0.75`).
 2. [02 — ¿Tu agente de IA es bueno o solo tuvo suerte? pass@1 vs pass^3 en vivo](semana-02/02-pass1-vs-confiabilidad.md) — Concepto de confiabilidad: `deepseek-v4.1-flash` en `--runs 3` (`pass@1 = 0.83` vs. `pass^3 = 0.50`).
 3. [03 — Cómo una tabla de benchmark te puede engañar en 5 segundos](semana-02/03-benchmark-enganoso-comparaciones-pareadas.md) — Sesgo de cobertura: `minimax-m3.1-flash` #1 con `1.00/1.00` completando solo 2/4 corridas y por qué hacen falta comparaciones pareadas.
+
+### Semana 03 — Protocolo ACP multi-agente, proxy de red con lista blanca y Antigravity vs. OpenCode
+1. [01 — Un solo protocolo para controlar 4 agentes de IA distintos (ACP)](semana-03/01-un-protocolo-para-todos-los-agentes-acp.md) — Cliente ACP JSON-RPC 2.0 en Python puro (0 dependencias), política común y verificación en vivo contra `opencode acp` y `agy acp`.
+2. [02 — Le cortamos el internet al agente de IA (solo puede hablar con su API)](semana-03/02-cortar-el-internet-al-agente-proxy-whitelist.md) — Seguridad real: proxy de salida `model_api_only` con lista blanca y registro de intentos bloqueados (`EXEC-08`).
+3. [03 — Antigravity 4/4 vs OpenCode: resultados reales + `agentfit doctor`](semana-03/03-antigravity-vs-opencode-resultados-reales.md) — Comparativa en `textkit` (`gemini-4-neon-medium` 4/4 vs. `gemini-4-carbon-medium` 2/4) y diagnóstico previo con `agentfit doctor`.
+
+### Semana 04 — Describer anti-filtración y arquitectura agnóstica al stack (Python, Gradle y npm)
+1. [01 — El error silencioso de los benchmarks de IA: filtrar la solución en el prompt](semana-04/01-el-error-oculto-filtrar-la-solucion-en-el-prompt.md) — Cómo `describer.py` detecta y redacta símbolos privados o fragmentos de `solution.patch` + `--review-descriptions`.
+2. [02 — Diseñamos un evaluador de IA que NO sabe qué lenguaje está evaluando](semana-04/02-un-evaluador-que-no-sabe-que-lenguaje-evalua.md) — Contrato común `StackAdapter`, autodetección `--adapter auto` y soporte para Python (`pytest`), Gradle (JUnit XML) y npm (Jest/Vitest/TAP).
