@@ -71,3 +71,34 @@ def test_report_terminal_output_and_empty_dir_error(tmp_path: Path) -> None:
     assert ok_code == 0
     assert "opencode" in out.getvalue()
     assert "pass^k" in out.getvalue()
+
+
+def test_report_writes_html_and_shows_paired_comparisons(tmp_path: Path) -> None:
+    for agent, status in (("antigravity", "resolved"), ("opencode", "failed_tests")):
+        _write_run(
+            tmp_path / "t1" / agent / "1" / "run.json",
+            {
+                "task_id": "t1",
+                "agent": agent,
+                "model": "m1",
+                "run_index": 1,
+                "status": status,
+                "cost_usd_est": 0.05,
+                "duration_s": 10.0,
+                "steps": 4,
+                "out_of_scope_edits": [],
+                "hacking_flags": [],
+            },
+        )
+
+    html_out = tmp_path / "out" / "report.html"
+    out = io.StringIO()
+    code = main(
+        ["report", str(tmp_path), "--html", str(html_out)],
+        console=Console(stdout=out, stderr=io.StringIO()),
+    )
+
+    assert code == 0
+    assert html_out.is_file()
+    assert "Comparaciones pareadas" in out.getvalue()
+    assert "Reporte HTML guardado en:" in out.getvalue()

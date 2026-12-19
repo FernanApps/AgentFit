@@ -8,10 +8,10 @@ trampas y errores de agente, y los muestra como tabla en terminal o JSON.
 
 ## Estado
 
-- [x] Dominio puro (`models.py`, `aggregator.py`, `ports.py`) — verificado con `tests/features/report/test_aggregator.py`
+- [x] Dominio puro (`models.py`, `aggregator.py`, `statistics.py`, `ports.py`) — verificado con `tests/features/report/test_aggregator.py` y `test_statistics.py`
 - [x] Lector validado fail-closed (`data/run_reader.py`) y CLI (`cli/report_command.py`) — verificado con `tests/features/report/test_report_command.py` y `uv run agentfit report`
-- [ ] Intervalos de confianza bootstrap y comparaciones pareadas (Semana 5)
-- [ ] Reporte HTML de un solo archivo (Semana 5)
+- [x] Intervalos de confianza bootstrap (10.000 iteraciones deterministas), `pass@k` insesgado, flag de inconsistencia y comparaciones pareadas con prueba exacta de McNemar (`domain/statistics.py`)
+- [x] Reporte HTML autocontenido en un solo archivo con gráfico SVG inline (`data/html_report.py`, `--html PATH`) — verificado con `tests/features/report/test_html_report.py` y corrida real sobre `runs-go-compare`
 
 ## Datos críticos verificados
 
@@ -32,6 +32,7 @@ de `execution` mediante el contrato serializado `run.json` (regla A5).
 | `REP-02` | `info` | Reporte generado |
 | `REP-03` | `warn` | Archivo `run.json` malformado omitido |
 | `REP-04` | `warn` | No se encontraron corridas válidas para reportar |
+| `REP-05` | `info` | Reporte HTML generado en disco |
 
 ## Reglas propias del módulo
 

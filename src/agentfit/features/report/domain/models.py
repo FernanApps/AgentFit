@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from agentfit.features.report.domain.statistics import ConfidenceInterval, PairedComparison
+
 STATUS_RESOLVED = "resolved"
 STATUS_AGENT_ERROR = "agent_error"
 
@@ -38,6 +40,12 @@ class AgentStats:
     out_of_scope_runs: int
     cheating_runs: int
     agent_errors: int
+    k_runs: int = 1
+    pass_at_k: float = 0.0
+    pass_all_k_ci: ConfidenceInterval = ConfidenceInterval(low=0.0, high=0.0)
+    avg_duration_s: float = 0.0
+    avg_steps: float = 0.0
+    inconsistent: bool = False
 
 
 @dataclass(frozen=True)
@@ -48,3 +56,4 @@ class ReportSummary:
     unique_tasks: int
     skipped_files: int
     agents: tuple[AgentStats, ...]
+    comparisons: tuple[PairedComparison, ...] = ()
