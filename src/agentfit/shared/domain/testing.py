@@ -5,6 +5,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+ADAPTER_AUTO = "auto"
+ADAPTER_PYTHON = "python"
+ADAPTER_GRADLE = "gradle"
+ADAPTER_NPM = "npm"
+SUPPORTED_ADAPTERS: tuple[str, ...] = (
+    ADAPTER_AUTO,
+    ADAPTER_PYTHON,
+    ADAPTER_GRADLE,
+    ADAPTER_NPM,
+)
+
 
 @dataclass(frozen=True)
 class SuiteRun:

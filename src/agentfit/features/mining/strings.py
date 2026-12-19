@@ -11,6 +11,10 @@ ARG_MIN_LINES_HELP = "Mínimo de líneas de código fuente cambiadas."
 ARG_MAX_LINES_HELP = "Máximo de líneas de código fuente cambiadas."
 ARG_JSON_HELP = "Imprime los resultados en formato JSON."
 ARG_OUT_HELP = "Carpeta donde guardar una tarea (task.json + parches) por cada candidato."
+ARG_ADAPTER_HELP = "Adaptador de stack a usar: auto, python, gradle o npm (por defecto: auto)."
+ARG_REVIEW_DESC_HELP = (
+    "Muestra las descripciones generadas y si se redactaron posibles filtraciones de solución."
+)
 
 EMPTY_RESULTS = "No se encontraron commits candidatos con los criterios actuales."
 HEADER_SUMMARY = "Candidatos encontrados: {count} (mostrando top {shown})"
@@ -20,6 +24,8 @@ ERR_INVALID_REPO = "Error: la ruta indicada no es un repositorio git válido."
 ERR_INVALID_CRITERIA = "Error: los criterios de minería no son válidos."
 ERR_GIT_FAILED = "Error: no se pudo leer el historial de git."
 TASKS_SAVED = "Tareas guardadas: {count} de {total} en {path}"
+REVIEW_HEADER = "Tarea                        Fuente                    Redactada  Descripción"
+REVIEW_SEPARATOR = "---------------------------  ------------------------  ---------  -----------"
 
 CMD_VALIDATE_HELP = "Valida tareas: fallan antes, pasan después y son estables."
 ARG_TASKS_DIR_HELP = "Carpeta con las tareas generadas por `agentfit mine --out`."
@@ -48,6 +54,9 @@ MINE_INVALID_CRITERIA = LogMessage(code="MINE-05", text="Criterios de minería i
 MINE_TASK_SAVED = LogMessage(code="MINE-06", text="Tarea construida y guardada")
 MINE_TASK_SKIPPED = LogMessage(
     code="MINE-07", text="Candidato descartado: no se pudo construir la tarea"
+)
+MINE_DESC_SANITIZED = LogMessage(
+    code="MINE-11", text="Descripción sanitizada por posible filtración de la solución"
 )
 MINE_D_COMMITS_READ = LogMessage(code="MINE-D01", text="Commits leídos desde git")
 VALIDATE_TASK_VALID = LogMessage(code="MINE-08", text="Tarea validada")

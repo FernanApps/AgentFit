@@ -3,6 +3,7 @@
 import argparse
 from collections.abc import Sequence
 from importlib.metadata import version
+from pathlib import Path
 
 from agentfit.app.strings import (
     APP_STARTED,
@@ -16,6 +17,15 @@ from agentfit.app.strings import (
 from agentfit.core.config import load_config
 from agentfit.core.logging import configure_logging, get_logger
 from agentfit.core.output import Console
+from agentfit.features.adapters.data.factory import default_adapter_registry
+from agentfit.features.adapters.domain.base import StackAdapter
+from agentfit.features.adapters.domain.models import ADAPTER_AUTO, ADAPTER_PYTHON
+from agentfit.features.adapters.domain.registry import AdapterRegistry
+from agentfit.features.adapters.strings import (
+    ADAPTER_DETECTED,
+    ADAPTER_FALLBACK,
+    ADAPTER_SELECTED,
+)
 from agentfit.features.execution.cli.doctor_command import (
     register_doctor_subparser,
     run_doctor_command,
@@ -48,16 +58,38 @@ from agentfit.features.report.cli.report_command import (
 )
 from agentfit.features.report.data.run_reader import FileRunReader
 from agentfit.shared.data.git_workspace import GitWorkspaceFactory
-from agentfit.shared.data.pytest_runner import PytestSuiteRunner
 from agentfit.shared.data.task_store import FileTaskStore
 
 PACKAGE_NAME = "agentfit"
 LOGGER_SCOPE = "app"
+ADAPTERS_LOGGER_SCOPE = "adapters"
 EXIT_OK = 0
 
 
 def _resolve_version() -> str:
     return version(PACKAGE_NAME)
+
+
+def _resolve_adapter(
+    registry: AdapterRegistry,
+    adapter_name: str,
+    repo_path: Path,
+    default: str | None = None,
+) -> StackAdapter | None:
+    adapter_logger = get_logger(ADAPTERS_LOGGER_SCOPE)
+    if adapter_name != ADAPTER_AUTO:
+        selected = registry.get(adapter_name)
+        adapter_logger.info(ADAPTER_SELECTED, adapter=selected.name)
+        return selected
+    detected = registry.detect(repo_path)
+    if detected is not None:
+        adapter_logger.info(ADAPTER_DETECTED, adapter=detected.name)
+        return detected
+    if default is not None:
+        fallback = registry.get(default)
+        adapter_logger.info(ADAPTER_FALLBACK, adapter=fallback.name)
+        return fallback
+    return None
 
 
 def _select_agent_runner(agent: str, protocol: str, network_mode: str) -> AgentRunner:
@@ -117,25 +149,38 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
         output.say(VERSION_TEMPLATE.format(prog=PROG_NAME, version=_resolve_version()))
         return EXIT_OK
 
+    registry = default_adapter_registry()
+
     if args.command == "mine":
+        adapter = _resolve_adapter(registry, args.adapter, Path(args.repo))
         return run_mine_command(
             args,
             reader=GitCommitHistoryReader(),
             console=output,
             patch_reader=GitPatchReader(),
             writer=FileTaskWriter(),
+            test_patterns=None if adapter is None else adapter.test_file_patterns(),
+            exclude_paths=None if adapter is None else adapter.exclude_patterns(),
         )
 
     if args.command == "validate":
+        suite_adapter = _resolve_adapter(
+            registry, args.adapter, Path(args.repo), default=ADAPTER_PYTHON
+        )
+        assert suite_adapter is not None
         return run_validate_command(
             args,
             console=output,
             store=FileTaskStore(),
             factory=GitWorkspaceFactory(),
-            runner=PytestSuiteRunner(),
+            runner=suite_adapter,
         )
 
     if args.command == "run":
+        suite_adapter = _resolve_adapter(
+            registry, args.adapter, Path(args.repo), default=ADAPTER_PYTHON
+        )
+        assert suite_adapter is not None
         runner = _select_agent_runner(args.agent, args.protocol, args.network)
         return run_execute_command(
             args,
@@ -143,7 +188,7 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             task_store=FileTaskStore(),
             snapshot_factory=GitSnapshotWorkspaceFactory(),
             agent_runner=runner,
-            suite_runner=PytestSuiteRunner(),
+            suite_runner=suite_adapter,
             run_store=FileRunStore(),
         )
 

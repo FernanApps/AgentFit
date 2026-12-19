@@ -14,6 +14,7 @@ from agentfit.features.mining.domain.validation import (
     validate_task,
 )
 from agentfit.features.mining.strings import (
+    ARG_ADAPTER_HELP,
     ARG_RUNS_HELP,
     ARG_TASKS_DIR_HELP,
     ARG_TIMEOUT_HELP,
@@ -38,7 +39,7 @@ from agentfit.shared.domain.task import (
     TaskSpec,
     TaskSpecStore,
 )
-from agentfit.shared.domain.testing import SuiteRunner
+from agentfit.shared.domain.testing import ADAPTER_AUTO, SUPPORTED_ADAPTERS, SuiteRunner
 from agentfit.shared.domain.workspace import WorkspaceFactory
 
 LOGGER_SCOPE = "validation"
@@ -60,6 +61,12 @@ def register_validate_subparser(
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS, help=ARG_RUNS_HELP)
     parser.add_argument(
         "--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS, help=ARG_TIMEOUT_HELP
+    )
+    parser.add_argument(
+        "--adapter",
+        default=ADAPTER_AUTO,
+        choices=SUPPORTED_ADAPTERS,
+        help=ARG_ADAPTER_HELP,
     )
 
 

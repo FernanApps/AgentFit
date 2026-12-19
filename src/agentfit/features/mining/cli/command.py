@@ -7,11 +7,14 @@ from pathlib import Path
 
 from agentfit.core.logging import get_logger
 from agentfit.core.output import Console
+from agentfit.core.strings import NO, YES
 from agentfit.features.mining.domain.filters import select_candidates
 from agentfit.features.mining.domain.models import (
+    DEFAULT_EXCLUDE_PATHS,
     DEFAULT_MAX_SRC_LINES,
     DEFAULT_MAX_TASKS,
     DEFAULT_MIN_SRC_LINES,
+    DEFAULT_TEST_PATTERNS,
     CandidateCommit,
     MiningCriteria,
 )
@@ -23,14 +26,17 @@ from agentfit.features.mining.domain.ports import (
     TaskBuildError,
     TaskWriter,
 )
+from agentfit.features.mining.domain.task import BuiltTask
 from agentfit.features.mining.domain.task_builder import build_task
 from agentfit.features.mining.strings import (
+    ARG_ADAPTER_HELP,
     ARG_JSON_HELP,
     ARG_MAX_LINES_HELP,
     ARG_MAX_TASKS_HELP,
     ARG_MIN_LINES_HELP,
     ARG_OUT_HELP,
     ARG_REPO_HELP,
+    ARG_REVIEW_DESC_HELP,
     ARG_SINCE_HELP,
     CMD_MINE_HELP,
     EMPTY_RESULTS,
@@ -40,16 +46,20 @@ from agentfit.features.mining.strings import (
     HEADER_SUMMARY,
     MINE_COMPLETED,
     MINE_D_COMMITS_READ,
+    MINE_DESC_SANITIZED,
     MINE_GIT_FAILED,
     MINE_INVALID_CRITERIA,
     MINE_INVALID_REPO,
     MINE_STARTED,
     MINE_TASK_SAVED,
     MINE_TASK_SKIPPED,
+    REVIEW_HEADER,
+    REVIEW_SEPARATOR,
     TABLE_HEADER,
     TABLE_SEPARATOR,
     TASKS_SAVED,
 )
+from agentfit.shared.domain.testing import ADAPTER_AUTO, SUPPORTED_ADAPTERS
 
 LOGGER_SCOPE = "mining"
 EXIT_OK = 0
@@ -80,6 +90,18 @@ def register_mine_subparser(
     )
     parser.add_argument("--json", action="store_true", dest="as_json", help=ARG_JSON_HELP)
     parser.add_argument("--out", default=None, help=ARG_OUT_HELP)
+    parser.add_argument(
+        "--adapter",
+        default=ADAPTER_AUTO,
+        choices=SUPPORTED_ADAPTERS,
+        help=ARG_ADAPTER_HELP,
+    )
+    parser.add_argument(
+        "--review-descriptions",
+        action="store_true",
+        dest="review_descriptions",
+        help=ARG_REVIEW_DESC_HELP,
+    )
 
 
 def _format_candidate_row(candidate: CandidateCommit) -> str:
@@ -112,6 +134,20 @@ def _render_output(candidates: list[CandidateCommit], as_json: bool, console: Co
         console.say(_format_candidate_row(candidate))
 
 
+def _render_description_review(tasks: list[BuiltTask], console: Console) -> None:
+    if not tasks:
+        return
+    console.say(REVIEW_HEADER)
+    console.say(REVIEW_SEPARATOR)
+    for built in tasks:
+        spec = built.spec
+        redacted = YES if built.description_sanitized else NO
+        desc = spec.description
+        if len(desc) > MAX_SUBJECT_LEN:
+            desc = f"{desc[: MAX_SUBJECT_LEN - 3]}..."
+        console.say(f"{spec.id:<27}  {spec.description_source:<24}  {redacted:<9}  {desc}")
+
+
 def _save_tasks(
     candidates: list[CandidateCommit],
     repo_path: Path,
@@ -119,10 +155,10 @@ def _save_tasks(
     criteria: MiningCriteria,
     patch_reader: PatchReader,
     writer: TaskWriter,
-) -> int:
+) -> list[BuiltTask]:
     logger = get_logger(LOGGER_SCOPE)
     repo_name = repo_path.resolve().name
-    saved = 0
+    saved: list[BuiltTask] = []
     for candidate in candidates:
         try:
             built = build_task(candidate, repo_name, repo_path, patch_reader, criteria)
@@ -130,8 +166,10 @@ def _save_tasks(
         except (HistoryReadError, TaskBuildError):
             logger.warn(MINE_TASK_SKIPPED, commit=candidate.sha[:SHORT_SHA_LEN])
             continue
+        if built.description_sanitized:
+            logger.info(MINE_DESC_SANITIZED, task_id=built.spec.id)
         logger.info(MINE_TASK_SAVED, task_id=built.spec.id)
-        saved += 1
+        saved.append(built)
     return saved
 
 
@@ -141,6 +179,8 @@ def run_mine_command(
     console: Console,
     patch_reader: PatchReader,
     writer: TaskWriter,
+    test_patterns: tuple[str, ...] | None = None,
+    exclude_paths: tuple[str, ...] | None = None,
 ) -> int:
     """Execute the `mine` subcommand using the injected CommitHistoryReader."""
     logger = get_logger(LOGGER_SCOPE)
@@ -149,6 +189,8 @@ def run_mine_command(
         max_src_lines=args.max_src_lines,
         max_tasks=args.max_tasks,
         since=args.since,
+        test_patterns=DEFAULT_TEST_PATTERNS if test_patterns is None else test_patterns,
+        exclude_paths=DEFAULT_EXCLUDE_PATHS if exclude_paths is None else exclude_paths,
     )
     if not criteria.is_valid():
         logger.warn(MINE_INVALID_CRITERIA)
@@ -179,5 +221,7 @@ def run_mine_command(
         out_dir = Path(args.out)
         saved = _save_tasks(candidates, repo_path, out_dir, criteria, patch_reader, writer)
         if not args.as_json:
-            console.say(TASKS_SAVED.format(count=saved, total=len(candidates), path=out_dir))
+            console.say(TASKS_SAVED.format(count=len(saved), total=len(candidates), path=out_dir))
+            if getattr(args, "review_descriptions", False):
+                _render_description_review(saved, console)
     return EXIT_OK

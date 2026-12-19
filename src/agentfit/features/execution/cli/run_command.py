@@ -26,6 +26,7 @@ from agentfit.features.execution.domain.ports import (
     SnapshotFactory,
 )
 from agentfit.features.execution.strings import (
+    ARG_ADAPTER_HELP,
     ARG_AGENT_HELP,
     ARG_MAX_STEPS_HELP,
     ARG_MAX_USD_HELP,
@@ -60,7 +61,7 @@ from agentfit.shared.domain.task import (
     TaskSpec,
     TaskSpecStore,
 )
-from agentfit.shared.domain.testing import SuiteRunner
+from agentfit.shared.domain.testing import ADAPTER_AUTO, SUPPORTED_ADAPTERS, SuiteRunner
 
 LOGGER_SCOPE = "execution"
 EXIT_OK = 0
@@ -101,6 +102,12 @@ def register_run_subparser(
         default=NETWORK_MODE_MODEL_API_ONLY,
         choices=SUPPORTED_NETWORK_MODES,
         help=ARG_NETWORK_HELP,
+    )
+    parser.add_argument(
+        "--adapter",
+        default=ADAPTER_AUTO,
+        choices=SUPPORTED_ADAPTERS,
+        help=ARG_ADAPTER_HELP,
     )
     parser.add_argument("--model", default=DEFAULT_MODEL, help=ARG_MODEL_HELP)
     parser.add_argument("--out", default=DEFAULT_OUT_DIR, help=ARG_OUT_HELP)
