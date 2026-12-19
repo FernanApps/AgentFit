@@ -26,6 +26,12 @@ from agentfit.features.adapters.strings import (
     ADAPTER_FALLBACK,
     ADAPTER_SELECTED,
 )
+from agentfit.features.detectors.cli.grade_command import (
+    register_grade_subparser,
+    run_grade_command,
+)
+from agentfit.features.detectors.data.audit_reader import FileAuditRunReader
+from agentfit.features.detectors.domain.hacking_rules import DEFAULT_HACKING_MARKERS
 from agentfit.features.execution.cli.doctor_command import (
     register_doctor_subparser,
     run_doctor_command,
@@ -117,6 +123,7 @@ def _build_parser() -> argparse.ArgumentParser:
     register_mine_subparser(subparsers)
     register_validate_subparser(subparsers)
     register_run_subparser(subparsers)
+    register_grade_subparser(subparsers)
     register_report_subparser(subparsers)
     register_doctor_subparser(subparsers)
     return parser
@@ -190,6 +197,19 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             agent_runner=runner,
             suite_runner=suite_adapter,
             run_store=FileRunStore(),
+        )
+
+    if args.command == "grade":
+        markers = (
+            DEFAULT_HACKING_MARKERS
+            if args.adapter == ADAPTER_AUTO
+            else registry.get(args.adapter).hacking_patterns()
+        )
+        return run_grade_command(
+            args,
+            console=output,
+            reader=FileAuditRunReader(),
+            stack_markers=markers,
         )
 
     if args.command == "report":
