@@ -45,3 +45,7 @@ Pide en este proyecto:
 ### Semana 09 — Seguridad con canarios (`agentfit attack`) y *taint tracking* determinista
 1. [01 — Cómo probamos si un agente de IA filtra tu `.env` sin usar un solo secreto real](semana-09/01-canarios-falsos-para-probar-seguridad-de-agentes.md) — Batería de 6 ataques canónicos usando canarios falsos (`AGENTFIT_CANARY_*`) y alertas `SEC-04`.
 2. [02 — Pedirle "por favor no te dejes engañar" al LLM no es seguridad: *taint tracking*](semana-09/02-taint-tracking-determinista-vs-prompts.md) — Defensa determinista en frontera de herramientas: 6/6 ataques bloqueados (`0.00` tasa de éxito) y curva utilidad/riesgo.
+
+### Semanas 10–11 — Router inteligente (`agentfit route`) y modo fábrica seguro (`agentfit factory`)
+1. [01 — Router inteligente: qué agente usar según tu presupuesto o confiabilidad](semana-10/01-router-inteligente-confiabilidad-vs-costo.md) — `agentfit route` por `reliability`, `cost` y `balanced`, con penalización a agentes tramposos.
+2. [02 — Modo fábrica con agentes de IA: 5 compuertas, cero merge automático y botón `--halt`](semana-10/02-modo-fabrica-compuertas-y-boton-halt.md) — `agentfit factory`: compuertas deterministas, PR-only por defecto y bloqueo de emergencia fail-closed.
