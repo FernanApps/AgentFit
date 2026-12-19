@@ -50,6 +50,11 @@ from agentfit.features.execution.data.docker_opencode import DockerOpenCodeRunne
 from agentfit.features.execution.data.run_store import FileRunStore
 from agentfit.features.execution.data.snapshot_workspace import GitSnapshotWorkspaceFactory
 from agentfit.features.execution.domain.ports import AgentRunner
+from agentfit.features.harness.cli.optimize_command import (
+    register_optimize_subparser,
+    run_optimize_command,
+)
+from agentfit.features.harness.data.store import FileHarnessRunReader
 from agentfit.features.mining.cli.command import register_mine_subparser, run_mine_command
 from agentfit.features.mining.cli.validate_command import (
     register_validate_subparser,
@@ -125,6 +130,7 @@ def _build_parser() -> argparse.ArgumentParser:
     register_run_subparser(subparsers)
     register_grade_subparser(subparsers)
     register_report_subparser(subparsers)
+    register_optimize_subparser(subparsers)
     register_doctor_subparser(subparsers)
     return parser
 
@@ -217,6 +223,13 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             args,
             console=output,
             reader=FileRunReader(),
+        )
+
+    if args.command == "optimize":
+        return run_optimize_command(
+            args,
+            console=output,
+            reader=FileHarnessRunReader(),
         )
 
     if args.command == "doctor":
