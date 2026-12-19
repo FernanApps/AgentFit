@@ -37,3 +37,7 @@ Pide en este proyecto:
 ### Semana 06 — Detector de trampas (`agentfit grade`), taxonomía de fallas y mutation testing
 1. [01 — Auditamos 22 corridas reales de 6 modelos: ¿hicieron trampa o cómo fallaron?](semana-06/01-como-fallan-de-verdad-los-agentes-taxonomia.md) — `agentfit grade` sobre 22 corridas reales: 0 trampas y el 100% de las 6 fallas clasificadas como `partial_solution`.
 2. [02 — ¿Y si tus tests son tan flojos que cualquier agente pasa sin resolver nada?](semana-06/02-mutation-testing-para-atrapar-tests-debiles.md) — Mutation testing agnóstico al stack sobre `solution.patch` (`MIN_MUTATION_SCORE = 0.60`) y calibración de jueces con kappa de Cohen.
+
+### Semanas 07–08 — Optimizador de harness (`agentfit optimize`) con split dev/test 60/40
+1. [01 — Deja de escribir tu `AGENTS.md` por intuición: optimízalo con datos](semana-07/01-agents-md-optimizado-con-datos-no-intuicion.md) — `agentfit optimize` sobre 22 corridas reales (`partial_solution=6`) generando `AGENTS.optimized.md` con selección estadística pareada (`p < 0.05`).
+2. [02 — Por qué separar 60% dev y 40% test evita que tu prompt "haga trampa"](semana-07/02-por-que-separamos-dev-test-al-optimizar-prompts.md) — Prevención de overfitting en prompts con split determinista 60/40 y validación única sobre el test set.
