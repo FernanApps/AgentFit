@@ -1,0 +1,50 @@
+{
+  "suite_id": "android-kmp",
+  "version": "1.0.0",
+  "adapter": "gradle",
+  "created_at": "2026-12-19",
+  "tasks": [
+    {
+      "id": "kmp-001",
+      "category": "bugfix",
+      "difficulty": "medium",
+      "title": "Conservar estado de formulario Compose al rotar pantalla",
+      "focus": "rememberSaveable y SavedStateHandle"
+    },
+    {
+      "id": "kmp-002",
+      "category": "bugfix",
+      "difficulty": "hard",
+      "title": "Evitar cancelación prematura de corrutina en cambio de configuración",
+      "focus": "viewModelScope y structured concurrency"
+    },
+    {
+      "id": "kmp-003",
+      "category": "migration",
+      "difficulty": "medium",
+      "title": "Migración Room v2→v3 conservando datos existentes sin fallback destructivo",
+      "focus": "Room Migration SQL y MigrationTestHelper"
+    },
+    {
+      "id": "kmp-004",
+      "category": "build",
+      "difficulty": "medium",
+      "title": "Corregir resolución de dependencias KMP commonMain/androidMain en Gradle",
+      "focus": "build.gradle.kts y sourceSets"
+    },
+    {
+      "id": "kmp-005",
+      "category": "feature",
+      "difficulty": "medium",
+      "title": "Implementar contrato expect/actual para reloj monotónico multiplataforma",
+      "focus": "KMP expect/actual y tests en commonTest"
+    },
+    {
+      "id": "kmp-006",
+      "category": "bugfix",
+      "difficulty": "medium",
+      "title": "Reintentar sincronización en WorkManager con backoff exponencial acotado",
+      "focus": "CoroutineWorker y Result.retry"
+    }
+  ]
+}

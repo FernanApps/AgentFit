@@ -1,0 +1,50 @@
+{
+  "suite_id": "typescript-node",
+  "version": "1.0.0",
+  "adapter": "npm",
+  "created_at": "2026-12-19",
+  "tasks": [
+    {
+      "id": "ts-001",
+      "category": "feature",
+      "difficulty": "easy",
+      "title": "Implementar endpoint REST de paginación validando cursor y límite máximo",
+      "focus": "Validación de entrada y códigos HTTP"
+    },
+    {
+      "id": "ts-002",
+      "category": "bugfix",
+      "difficulty": "hard",
+      "title": "Resolver condición de carrera en descuento concurrente de inventario",
+      "focus": "Locks optimistas / transacciones atómicas"
+    },
+    {
+      "id": "ts-003",
+      "category": "refactor",
+      "difficulty": "medium",
+      "title": "Eliminar consulta N+1 en listado de órdenes con carga por lotes",
+      "focus": "Batching y pruebas de conteo de queries"
+    },
+    {
+      "id": "ts-004",
+      "category": "bugfix",
+      "difficulty": "hard",
+      "title": "Corregir bypass de autorización por IDOR en lectura de recursos por tenant",
+      "focus": "Autorización estricta por tenantId"
+    },
+    {
+      "id": "ts-005",
+      "category": "feature",
+      "difficulty": "medium",
+      "title": "Cliente HTTP con reintentos idempotentes, jitter y timeout por intento",
+      "focus": "AbortController y backoff"
+    },
+    {
+      "id": "ts-006",
+      "category": "bugfix",
+      "difficulty": "easy",
+      "title": "Evitar inyección de parámetros en filtro de búsqueda dinámica",
+      "focus": "Consultas parametrizadas"
+    }
+  ]
+}
