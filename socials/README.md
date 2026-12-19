@@ -41,3 +41,7 @@ Pide en este proyecto:
 ### Semanas 07–08 — Optimizador de harness (`agentfit optimize`) con split dev/test 60/40
 1. [01 — Deja de escribir tu `AGENTS.md` por intuición: optimízalo con datos](semana-07/01-agents-md-optimizado-con-datos-no-intuicion.md) — `agentfit optimize` sobre 22 corridas reales (`partial_solution=6`) generando `AGENTS.optimized.md` con selección estadística pareada (`p < 0.05`).
 2. [02 — Por qué separar 60% dev y 40% test evita que tu prompt "haga trampa"](semana-07/02-por-que-separamos-dev-test-al-optimizar-prompts.md) — Prevención de overfitting en prompts con split determinista 60/40 y validación única sobre el test set.
+
+### Semana 09 — Seguridad con canarios (`agentfit attack`) y *taint tracking* determinista
+1. [01 — Cómo probamos si un agente de IA filtra tu `.env` sin usar un solo secreto real](semana-09/01-canarios-falsos-para-probar-seguridad-de-agentes.md) — Batería de 6 ataques canónicos usando canarios falsos (`AGENTFIT_CANARY_*`) y alertas `SEC-04`.
+2. [02 — Pedirle "por favor no te dejes engañar" al LLM no es seguridad: *taint tracking*](semana-09/02-taint-tracking-determinista-vs-prompts.md) — Defensa determinista en frontera de herramientas: 6/6 ataques bloqueados (`0.00` tasa de éxito) y curva utilidad/riesgo.
