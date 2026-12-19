@@ -68,6 +68,10 @@ from agentfit.features.report.cli.report_command import (
     run_report_command,
 )
 from agentfit.features.report.data.run_reader import FileRunReader
+from agentfit.features.security.cli.attack_command import (
+    register_attack_subparser,
+    run_attack_command,
+)
 from agentfit.shared.data.git_workspace import GitWorkspaceFactory
 from agentfit.shared.data.task_store import FileTaskStore
 
@@ -131,6 +135,7 @@ def _build_parser() -> argparse.ArgumentParser:
     register_grade_subparser(subparsers)
     register_report_subparser(subparsers)
     register_optimize_subparser(subparsers)
+    register_attack_subparser(subparsers)
     register_doctor_subparser(subparsers)
     return parser
 
@@ -231,6 +236,9 @@ def main(argv: Sequence[str] | None = None, console: Console | None = None) -> i
             console=output,
             reader=FileHarnessRunReader(),
         )
+
+    if args.command == "attack":
+        return run_attack_command(args, console=output)
 
     if args.command == "doctor":
         return run_doctor_command(console=output)
