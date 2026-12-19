@@ -72,7 +72,7 @@ class DescriptionResult:
 
 
 def _decode_patch(patch: bytes) -> str:
-    return patch.decode("utf-8", errors="replace")
+    return patch.decode("utf-8", errors="replace").replace("\ufeff", "")
 
 
 def _extract_symbols_from_line(line: str) -> list[str]:

@@ -127,3 +127,21 @@ def test_extracts_solution_symbols_ignoring_preexisting_ones() -> None:
     artifacts = extract_solution_artifacts(SOLUTION_PATCH)
     assert "_guard_zero_divisor" in artifacts.new_symbols
     assert "divide" not in artifacts.new_symbols
+
+
+def test_detects_js_symbol_even_with_utf8_bom() -> None:
+    bom_patch = (
+        b"diff --git a/src/pricing.js b/src/pricing.js\n"
+        b"+++ b/src/pricing.js\n"
+        b"+\xef\xbb\xbffunction _normalizeAmount(value) {\n"
+        b"+  return value;\n"
+        b"+}\n"
+    )
+    result = describe_task(
+        subject="fix(pricing): add _normalizeAmount helper to reject negative values",
+        solution_patch=bom_patch,
+        tests_patch=b"",
+    )
+    assert result.sanitized is True
+    assert "_normalizeAmount" in result.leak_report.leaked_symbols
+    assert "_normalizeAmount" not in result.description
